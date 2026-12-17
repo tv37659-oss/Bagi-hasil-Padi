@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12834a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>GABAH DIGITAL</title>
+<style>
+/* ===== Dasar ===== */
+:root{--bg:#eef3f0;--card:#fff;--ink:#14221b;--muted:#66756d;--line:#e3eae6;--green:#12834a;--red:#c83d45}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);font:14px/1.5 Inter,"Segoe UI",Roboto,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(900px 420px at 85% -80px,#cfe9db 0,transparent 70%),var(--bg)}
+main{max-width:1100px;margin:20px auto;padding:0 16px 50px}
+h2{font-size:17px;letter-spacing:-.01em;margin:0 0 14px}
+.muted{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+
+/* ===== Header ===== */
+header{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;background:linear-gradient(135deg,#0c2418,#17513a);border-radius:0 0 22px 22px;padding:12px max(18px,calc((100% - 1100px)/2)) 14px;box-shadow:0 10px 30px #0c24182e}
+.brand{font-weight:850;font-size:18px;letter-spacing:.12em}
+.sub{color:#a9cdb9;font-size:12px;margin-top:2px}
+.head-actions{display:flex;gap:8px}
+.head-btn{flex:0 0 44px;width:44px;height:44px;min-height:0;padding:0;font-size:22px;border:1px solid #ffffff26;border-radius:12px;background:#ffffff1f;backdrop-filter:blur(6px);transition:.2s}
+.head-btn:hover{background:#ffffff33}
+.head-btn.active,.head-btn.active:hover{background:#fff;box-shadow:0 4px 14px #0003}
+#gearBtn:hover{transform:rotate(30deg)}
+.install-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border-radius:16px;background:#e1f4e9;border:1px solid #b8e0c9;color:#104d2e;font-size:13px;font-weight:650}
+
+/* ===== Komponen Umum ===== */
+.panel{background:var(--card);border:1px solid #ffffffcc;border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 10px 32px #0c24180d,0 1px 3px #0c241810}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px}
+.field-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+label{font-size:12px;color:var(--muted);font-weight:650;letter-spacing:.02em}
+.form-label{font-size:17px;font-weight:800;color:#0b1410}
+input,select{height:46px;border:1px solid #d9e3de;border-radius:12px;background:#fbfdfc;color:var(--ink);font:inherit;transition:border .2s,box-shadow .2s}
+input{width:100%;min-width:0;padding:0 12px}
+select{padding:0 10px;font-weight:700}
+input:focus,select:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 4px #12834a22;background:#fff}
+button{min-height:42px;padding:10px 16px;border:0;border-radius:12px;background:#edf1f4;color:#27323b;font:700 13px system-ui;cursor:pointer;transition:transform .12s,box-shadow .2s,background .2s}
+button:hover{box-shadow:0 4px 12px #0c241820}
+button:active{transform:translateY(1px)}
+button.primary,button.wa{color:#fff;background:linear-gradient(135deg,#17a05c,#0f7a44);box-shadow:0 4px 12px #12834a44}
+button.wa{white-space:nowrap}
+button.owner-badge{background:#e1f4e9;color:#12683d;border:1px solid #bfe3cf;box-shadow:none;white-space:nowrap}
+button.owner-badge:hover{background:#d4eedf}
+button.danger{background:#fdeceb;color:#b3262e}
+button.delete{background:var(--red);color:#fff;white-space:nowrap}
+button.ghost{background:#fff;border:1px solid var(--line)}
+button.reset{width:100%;padding:14px;background:var(--red);color:#fff}
+.pill{font-size:11px;border-radius:20px;padding:6px 11px;background:#e1f4e9;color:#176b40;font-weight:700}
+.summary-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.summary-note{font-size:12px;color:var(--muted)}
+.empty-box{display:grid;place-items:center;min-height:96px;text-align:center;border:1.5px dashed #cfdcd5;border-radius:16px;background:#f7faf8;color:var(--muted);font-weight:700}
+.choice{display:flex;flex-direction:column;gap:8px}
+
+/* ===== Dashboard ===== */
+.sacks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--r,1),auto);grid-auto-flow:column;gap:7px;margin-top:12px}
+.sack{padding:6px 12px;border:1px solid #cfe6d8;border-radius:999px;background:#edf7f1;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list{display:flex;flex-direction:column;gap:10px}
+.farmer{padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff;transition:box-shadow .2s}
+.farmer:hover{box-shadow:0 8px 22px #0c241812}
+.farmer-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.farmer-name{font-weight:800;font-size:15px}
+.details{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.detail{padding:9px;border-radius:12px;background:#f4f8f6}
+.detail small{display:block;color:var(--muted);font-size:11px}
+.detail b{display:block;margin-top:3px;font-size:13px}
+.menu-wrap{position:relative}
+.dots{padding:5px 10px;font-size:19px}
+.menu{position:absolute;right:0;top:36px;z-index:5;display:none;min-width:175px;padding:5px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 8px 24px #0002}
+.menu.open{display:block}
+.menu button{width:100%;padding:9px;text-align:left;background:#fff}
+.menu button:hover{background:#f2f5f6}
+.recap-card{margin-bottom:9px;padding:14px 16px;border-radius:14px;color:#fff}
+.recap-card.green{background:var(--green)}
+.recap-card.red{background:var(--red)}
+.recap-card.gray{background:#e1e6ea;color:var(--ink)}
+.recap-title{margin-bottom:9px;font-weight:800}
+.recap-vals{display:flex;justify-content:space-between;gap:10px}
+.recap-vals small{display:block;opacity:.85}
+.recap-vals b{font-size:17px;font-weight:850}
+.recap-vals>div:last-child{text-align:right}
+
+/* ===== Modal, Toast & Pengaturan ===== */
+.modal-bg{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:16px;background:#0c171dcc;backdrop-filter:blur(4px)}
+.modal-bg.show{display:flex}
+.modal{width:min(520px,100%);max-height:85vh;overflow:auto;padding:20px;border-radius:22px;background:#fff;box-shadow:0 24px 60px #0c24184d}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-head h2{margin:0}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.edit-list{display:flex;flex-direction:column;gap:8px}
+.edit-row{display:flex;align-items:center;gap:8px}
+.edit-row input{flex:1}
+.edit-row span{width:78px;font-weight:700;font-size:12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:20;display:none;padding:12px 18px;border-radius:14px;background:#10231a;color:#fff;box-shadow:0 6px 22px #0003}
+.settings-fields{display:flex;flex-direction:column;gap:14px}
+.price-group{display:flex;gap:6px}
+
+/* ===== Riwayat Transaksi ===== */
+.summary-kpis{display:grid;gap:10px;margin:12px 0}
+.summary-kpi{padding:14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fafcfb,#f1f6f3)}
+.summary-kpi small{display:block;color:var(--muted)}
+.summary-kpi b{display:block;margin:3px 0;font-size:21px}
+.pie-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:14px}
+.pie-chart{position:relative;flex:0 0 230px;width:230px;height:230px;margin:0 auto;border-radius:50%;box-shadow:0 10px 26px #0c24181a}
+.pie-label{position:absolute;transform:translate(-50%,-50%);color:#fff;font-size:11px;font-weight:800;text-shadow:0 0 3px #000a;white-space:nowrap}
+.donut-center{position:absolute;inset:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:#fff;box-shadow:inset 0 2px 10px #0c24181a}
+.donut-center small{color:var(--muted);font-size:11px}
+.donut-center b{font-size:15px}
+.pie-legend{display:flex;flex-direction:column;gap:8px;flex:1;min-width:180px}
+.legend-card{padding:9px 11px;border-radius:14px;background:#f5f9f7}
+.legend-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.legend-row span:last-child{margin-left:auto;font-weight:700}
+.legend-dot{flex:0 0 11px;width:11px;height:11px;border-radius:3px}
+.legend-bar{height:6px;margin-top:7px;border-radius:9px;background:#e5e9ee;overflow:hidden}
+.legend-bar i{display:block;height:100%;border-radius:9px}
+.list-head{position:sticky;left:0;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px}
+.list-head h2{margin:0}
+.owner-block{margin-bottom:18px;border:2px solid transparent;border-radius:14px}
+.owner-block.drop-owner{border-color:var(--green)}
+.owner-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;border-radius:14px;background:linear-gradient(90deg,#e0f3e8,#eef8f2)}
+.owner-name{margin-right:auto;padding:6px 8px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+.table-wrap table{width:100%;min-width:740px;border-collapse:collapse;font-size:13px}
+.table-wrap th,.table-wrap td{padding:10px;text-align:left;border-bottom:1px solid var(--line)}
+.table-wrap th{background:#f4f8f6;color:var(--muted);font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.table-wrap tbody tr{transition:background .15s}
+.table-wrap tbody tr:hover{background:#f8fbf9}
+.table-wrap tr:last-child td{border-bottom:0}
+.nowrap{white-space:nowrap}
+.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0}
+.toolbar .field{max-width:220px}
+td.drag{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+tr.dragging{opacity:.35}
+tr.drop-before td{box-shadow:inset 0 3px 0 var(--green)}
+tr.drop-after td{box-shadow:inset 0 -3px 0 var(--green)}
+.drag-tag{position:fixed;z-index:30;padding:8px 12px;border-radius:9px;background:#14251e;color:#fff;font-weight:800;box-shadow:0 6px 18px #0004;pointer-events:none}
+
+@media(max-width:650px){.details{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== Cetak PDF ===== */
+#printArea{display:none}
+@media print{
+@page{margin:12mm}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#fff}
+header,footer,main>*:not(#printArea),.modal-bg,.toast,.install-bar{display:none!important}
+main{max-width:none;margin:0;padding:0}
+#printArea{display:block}
+#printArea h1{margin:0 0 4px;font-size:24px}
+#printArea .owner-title{margin:8px 0 0}
+#printArea table+.owner-title{margin-top:26px}
+#printArea .new-page{break-before:page}
+#printArea .report-banner{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#f5f7f6;font-size:13px;font-weight:800}
+#printArea .report-banner span:nth-child(2){text-align:center}
+#printArea .report-banner span:nth-child(3){text-align:right}
+#printArea .report-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 18px}
+#printArea .kpi{padding:12px;border:1px solid var(--line);border-radius:10px;background:#f5f8f6}
+#printArea .kpi small{display:block;color:var(--muted)}
+#printArea .kpi b{display:block;font-size:14px}
+#printArea table{width:100%;border-collapse:collapse;font-size:10px}
+#printArea th,#printArea td{padding:6px 4px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+#printArea th{background:#f7f9fa;font-size:9px}
+#printArea thead{display:table-header-group}
+#printArea tr{break-inside:avoid}
+#printArea .total td{border-top:2px solid var(--ink);font-weight:800}
+}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">🌾 GABAH DIGITAL</div><div class="sub">Pusat pencatatan hasil panen</div></div>
+ <div class="head-actions">
+  <button id="docBtn" class="head-btn" data-act="toggleTab" aria-label="Riwayat Transaksi" aria-pressed="false" title="Riwayat Transaksi">📜</button>
+  <button id="gearBtn" class="head-btn" data-act="openSettings" aria-label="Pengaturan" title="Pengaturan">⚙️</button>
+ </div>
+</header>
+<main>
+<div class="install-bar" id="installBar" hidden>
+ <span>📲 Pasang aplikasi <b>GABAH DIGITAL</b> di perangkat Anda.</span>
+ <button class="primary" id="installBtn" data-act="installApp">Download / Pasang Aplikasi</button>
+</div>
+<div id="dashboardTab">
+ <section class="panel">
+  <h2>Tambah Catatan Petani</h2>
+  <div class="field-head">
+   <label class="form-label" for="farmerName">Nama petani</label>
+   <button id="ownerActionBtn" class="wa" data-act="ownerBtn">+ Pemilik</button>
+  </div>
+  <input id="farmerName" placeholder="Contoh: Petani D" style="margin-top:5px">
+  <div class="summary-note" id="settingInfo" style="margin-top:10px"></div>
+  <div style="margin-top:14px"><label class="form-label" for="weight">Berat karung (kg)</label>
+   <div class="row" style="margin-top:5px"><div class="field"><input id="weight" type="number" min="0.01" step="0.01" placeholder="Masukkan berat karung"></div><button class="primary" data-act="addSack">+ Tambah</button></div>
+   <div id="draftSacks"></div>
+  </div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="primary" data-act="saveFarmer">Simpan Catatan Petani</button></div>
+ </section>
+ <section class="panel">
+  <div class="summary-head"><div><h2>Catatan Petani</h2><div class="summary-note" id="farmerNote">Rincian transaksi, hasil petani, dan harga padi.</div></div><span class="pill" id="farmerCount"></span></div>
+  <div class="list" id="farmerList" style="margin-top:14px"></div>
+ </section>
+ <section class="panel">
+  <h2>Rekapitulasi</h2><div class="summary-note" style="margin:-8px 0 14px">Harga dihitung per transaksi menggunakan harga yang tersimpan saat transaksi dibuat.</div>
+  <div id="recap"></div>
+ </section>
+ <button class="reset" data-act="reset">Kosongkan data</button>
+</div>
+
+<section class="panel" id="historyTab" hidden>
+ <div class="summary-head"><div><h2>Riwayat Transaksi</h2><div class="summary-note" id="historyNote">Ringkasan seluruh transaksi yang tersimpan.</div></div></div>
+ <div id="historySummary"></div>
+ <div id="historyTable"></div>
+ <div class="row" id="historyActions" style="justify-content:flex-end;margin-top:22px"><button class="wa" data-act="sendOwner">WA Pemilik</button><button class="primary" data-act="print">Cetak PDF</button></div>
+ <div class="toolbar" id="historyToolbar">
+  <div class="field"><label for="historySearch">Cari nama petani</label><input id="historySearch" placeholder="Ketik nama petani"></div>
+  <div class="field"><label for="historyDate">Filter tanggal transaksi</label><input id="historyDate" type="date"></div>
+  <button class="ghost" data-act="clearFilter">Reset filter</button>
+ </div>
+</section>
+<section id="printArea"></section>
+<footer>GABAH DIGITAL • Pencatatan dan pembagian hasil panen.</footer>
+</main>
+
+<div class="modal-bg" id="modalBg"><div class="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button class="ghost" data-act="close">✕</button></div><div id="modalBody"></div><div class="modal-actions" id="modalActions"></div></div></div>
+<div class="modal-bg" id="settingsBg"><div class="modal"><div class="modal-head"><h2>⚙️ Pengaturan</h2><button class="ghost" id="closeSettings" data-act="closeSettings">✕</button></div>
+ <div class="settings-fields">
+  <div class="field"><label for="price" id="priceLabel"></label><div class="price-group"><input id="price" type="text" inputmode="numeric" autocomplete="off"><select id="unit" aria-label="Satuan harga"><option value="Kw">Kwintal</option><option value="Kg">Kg</option><option value="Ton">Ton</option></select></div><small class="muted" id="priceHint"></small></div>
+  <div class="field"><label for="divider">Bagi Hasil</label><input id="divider" type="number" min="1" placeholder="Contoh: 6"></div>
+ </div>
+ <div class="modal-actions"><button class="primary" data-act="saveSettings">Simpan</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ===== Konstanta & Penyimpanan ===== */
+const KEY='gabah_digital_demo_v2',K={owners:KEY+'_pemilik',active:KEY+'_pemilik_aktif',settings:KEY+'_setelan'};
+const DEFAULT_OWNER='Bapak/Ibu Pemilik Padi',FACTOR={Kg:1,Kw:100,Ton:1000},PAGE_TITLE=document.title;
+const $=id=>document.getElementById(id);
+const store={
+ get(k,def){try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}},
+ set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),
+ clear:()=>[KEY,...Object.values(K)].forEach(k=>localStorage.removeItem(k))
+};
+
+/* ===== Format & Utilitas ===== */
+const nf=new Intl.NumberFormat('id-ID',{maximumFractionDigits:2}),nf0=new Intl.NumberFormat('id-ID',{maximumFractionDigits:0});
+const fmt=n=>nf.format(n),rupSp=(n,sp)=>'Rp'+sp+nf0.format(Math.round(n)),rup=n=>rupSp(n,'\u00a0'),rpw=n=>rupSp(n,' ');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=n=>String(n||'').trim().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
+const shortOwnerName=n=>String(n||'').trim().replace(/^(bapak|pak|ibu)\.?\s+/i,'').trim();
+const isDefaultOwner=n=>String(n||'').trim().toLowerCase().startsWith(DEFAULT_OWNER.toLowerCase());
+const uniq=a=>[...new Set(a)],sum=a=>a.reduce((x,y)=>x+Number(y),0);
+const dateOnly=v=>{const d=new Date(v||Date.now());return isNaN(d)?'-':d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})};
+const hariTgl=v=>new Date(v||Date.now()).toLocaleDateString('id-ID',{weekday:'long'})+' '+dateOnly(v);
+const dayKey=v=>{const d=new Date(v||Date.now());return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const emptyBox=t=>`<div class="empty-box">${t}</div>`;
+let toastTimer;
+function toast(s){const el=$('toast');el.textContent=s;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2200)}
+
+/* ===== Perhitungan ===== */
+const unitOf=t=>FACTOR[t.unit]?t.unit:'Kw';
+const unitName=u=>u==='Kw'?'Kwintal':u;
+const priceText=t=>rup(t.price*FACTOR[unitOf(t)])+'/'+unitName(unitOf(t));
+const sameTerms=(a,b)=>Math.abs(a.price-b.price)<1e-9&&Number(a.divider)===Number(b.divider);
+function txCalc(t){const kg=sum(t.sacks),farmer=kg/t.divider,owner=kg-farmer,p=Number(t.price);return{kg,farmer,owner,allPrice:kg*p,farmerPrice:farmer*p,ownerPrice:owner*p}}
+function totalsOf(rows){return rows.reduce((z,t)=>{const c=txCalc(t);z.kg+=c.kg;z.farmer+=c.farmer;z.owner+=c.owner;z.price+=c.allPrice;z.farmerPrice+=c.farmerPrice;z.ownerPrice+=c.ownerPrice;return z},{kg:0,farmer:0,owner:0,price:0,farmerPrice:0,ownerPrice:0})}
+
+/* ===== State Data ===== */
+let data=store.get(KEY,[]);if(!Array.isArray(data))data=[];
+data.forEach(t=>t.name=cap(t.name));
+let owners=store.get(K.owners,[]);
+if(!owners.length)owners=[{id:1,name:DEFAULT_OWNER}];
+let activeOwner=store.get(K.active,null),settings=store.get(K.settings,null);
+let draft=[],menuFor=null,editState=null,pending=null,forced=false,printMode='gabung',deferredInstall=null;
+
+const saveData=()=>store.set(KEY,data),saveOwners=()=>store.set(K.owners,owners);
+const activeId=()=>owners.some(o=>o.id===activeOwner)?activeOwner:owners[0].id;
+const ownerOf=t=>owners.some(o=>o.id===t.ownerId)?t.ownerId:owners[0].id;
+const rowsOf=id=>data.filter(t=>ownerOf(t)===id);
+const posOf=t=>t.pos??Number(t.id);
+const findTx=id=>data.find(t=>Number(t.id)===Number(id));
+const settingsOk=()=>!!(settings&&settings.price>0&&settings.divider>0);
+function setActive(id){activeOwner=id;store.set(K.active,id)}
+function refresh(){render();renderHistory()}
+
+/* ===== PWA Install Prompt & Service Worker ===== */
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();
+ deferredInstall=e;
+ $('installBar').hidden=false;
+});
+window.addEventListener('appinstalled',()=>{
+ deferredInstall=null;
+ $('installBar').hidden=true;
+ toast('GABAH DIGITAL berhasil dipasang.');
+});
+function installApp(){
+ if(!deferredInstall)return toast('Gunakan menu browser "Tambahkan ke Layar Utama / Install App".');
+ deferredInstall.prompt();
+ deferredInstall.userChoice.then(()=>{deferredInstall=null;$('installBar').hidden=true});
+}
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});
+}
+
+/* ===== Modal ===== */
+function openModal(title,body,actions=''){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalActions').innerHTML=actions;$('modalBg').classList.add('show')}
+function closeModal(){$('modalBg').classList.remove('show');editState=null}
+function confirmModal(title,html,label,onOk){
+ openModal(title,html,`<button class="ghost" data-act="close">Batal</button><button class="danger" id="confirmOk">${label}</button>`);
+ $('confirmOk').onclick=()=>{closeModal();onOk()};
+}
+
+/* ===== Pengaturan (Harga per Kwintal & Bagi Hasil) ===== */
+const priceNum=()=>Number($('price').value.replace(/\D/g,''));
+let lastUnit='Kw';
+function refreshPriceHint(){
+ const u=$('unit').value,p=priceNum();
+ $('priceLabel').textContent=`Harga per ${unitName(u)} (Rp)`;
+ $('priceHint').textContent=p?'Setara '+rup(p/FACTOR[u])+'/kg':'';
+}
+function syncSettingsForm(){
+ const v=settingsOk()?settings:{price:'',unit:'Kw',divider:''};
+ $('price').value=v.price?nf0.format(v.price):'';
+ $('unit').value=lastUnit=v.unit;
+ $('divider').value=v.divider;
+ refreshPriceHint();
+ $('settingInfo').textContent=settingsOk()
+  ?`Harga : ${rpw(settings.price)}/${unitName(settings.unit)} · Bagi Hasil : ${settings.divider} (ubah lewat ⚙️)`
+  :'Harga per Kwintal dan Bagi Hasil belum diatur. Isi lewat ⚙️.';
+}
+function openSettings(must){forced=!!must;$('closeSettings').hidden=forced;$('settingsBg').classList.add('show');if(forced)toast('Isi Harga per Kwintal dan Bagi Hasil dulu.')}
+function closeSettings(){if(forced&&!settingsOk())return;forced=false;syncSettingsForm();$('settingsBg').classList.remove('show')}
+function saveSettings(){
+ const v={price:priceNum(),unit:$('unit').value,divider:Number($('divider').value)};
+ if(!(v.price>0&&v.divider>0))return toast('Harga dan bagi hasil harus lebih dari 0.');
+ settings=v;store.set(K.settings,v);forced=false;closeSettings();toast('Pengaturan tersimpan.');
+}
+$('unit').onchange=()=>{const u=$('unit').value,p=priceNum();if(p>0)$('price').value=nf0.format(Math.round(p/FACTOR[lastUnit]*FACTOR[u]));lastUnit=u;refreshPriceHint()};
+$('price').addEventListener('input',e=>{
+ const el=e.target,left=el.value.slice(0,el.selectionStart).replace(/\D/g,'').length,raw=el.value.replace(/\D/g,'');
+ el.value=raw?nf0.format(Number(raw)):'';
+ let i=0,c=0;while(i<el.value.length&&c<left){if(el.value[i]!=='.')c++;i++}
+ el.setSelectionRange(i,i);refreshPriceHint();
+});
+['farmerName','weight'].forEach(id=>$(id).addEventListener('focus',()=>{if(!settingsOk()){$(id).blur();openSettings(true)}}));
+
+/* ===== Dashboard ===== */
+function renderOwnerButton(){
+ const btn=$('ownerActionBtn'),cur=owners.find(o=>o.id===activeId());
+ const hasNamed=cur&&!isDefaultOwner(cur.name);
+ if(hasNamed){
+  const displayName=shortOwnerName(cur.name)||cur.name;
+  btn.textContent='👤 '+displayName;
+  btn.className='owner-badge';
+  btn.title='Ubah nama pemilik ('+cur.name+')';
+ }else{
+  btn.textContent='+ Pemilik';
+  btn.className='wa';
+  btn.title='Tambah nama pemilik padi';
+ }
+}
+const sacksHTML=list=>`<div class="sacks" style="--r:${Math.ceil(list.length/2)}">${list.map((v,i)=>`<span class="sack">Karung ${i+1}: ${fmt(v)} kg</span>`).join('')}</div>`;
+function render(){
+ renderOwnerButton();
+ const has=data.length>0;
+ $('farmerCount').hidden=!has;
+ $('farmerNote').hidden=!has;
+ $('farmerCount').textContent=data.length+' petani';
+ $('farmerList').innerHTML=has?data.map(t=>{
+  const c=txCalc(t);
+  return `<article class="farmer"><div class="farmer-head"><div><div class="farmer-name">${esc(t.name)}</div><div class="muted" style="font-size:11px">Harga ${priceText(t)} · Bagi Hasil ${fmt(t.divider)}</div></div><div class="menu-wrap"><button class="dots" aria-label="Menu" data-act="menu" data-id="${t.id}">⋮</button><div class="menu ${menuFor===t.id?'open':''}"><button data-act="editFarmer" data-id="${t.id}">✎ Edit Jumlah</button><button data-act="deleteFarmer" data-id="${t.id}">Hapus Catatan Petani</button></div></div></div>
+  <div class="details"><div class="detail"><small>Jumlah Berat</small><b>${fmt(c.kg)} kg</b></div><div class="detail"><small>Rincian</small><b>${t.sacks.length} karung</b></div><div class="detail"><small>Hasil Petani</small><b>${fmt(c.farmer)} kg</b></div><div class="detail"><small>Harga Padi</small><b>${rup(c.farmerPrice)}</b></div></div>${sacksHTML(t.sacks)}</article>`}).join(''):emptyBox('Belum ada catatan');
+ const z=totalsOf(data);
+ $('recap').innerHTML=[['Jumlah Seluruh Padi',z.price,z.kg,'green'],['Jumlah Hasil Petani',z.farmerPrice,z.farmer,'red'],['Jumlah Padi Pemilik',z.ownerPrice,z.owner,'gray']]
+  .map(([title,p,kg,color])=>`<div class="recap-card ${color}"><div class="recap-title">${title}</div><div class="recap-vals"><div><small>Harga (Rp)</small><b>${rup(p)}</b></div><div><small>Jumlah (kg)</small><b>${fmt(kg)}</b></div></div></div>`).join('');
+ renderDraft();
+}
+function renderDraft(){$('draftSacks').innerHTML=draft.length?sacksHTML(draft):'<div class="muted" style="margin-top:12px">Belum ada karung ditambahkan.</div>'}
+function addSack(){
+ const input=$('weight'),v=Number(input.value);
+ if(input.value.trim()===''||!Number.isFinite(v)||v<=0)return toast('Masukkan berat lebih dari 0 kg.');
+ draft.push(v);input.value='';renderDraft();input.focus();
+}
+$('weight').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addSack()}});
+
+function saveFarmer(){
+ if(!settingsOk())return openSettings(true);
+ const name=cap($('farmerName').value);
+ if(!name)return toast('Nama petani wajib diisi.');
+ if(!draft.length)return toast('Tambahkan minimal satu karung.');
+ const unit=settings.unit,rec={id:Date.now(),name,price:settings.price/FACTOR[unit],unit,divider:settings.divider,sacks:[...draft],created:new Date().toISOString()};
+ const oid=activeId(),mine=rowsOf(oid);
+ (!mine.length||mine.every(t=>sameTerms(t,rec)))?commitFarmer(rec,oid):resolveTerms(rec,oid,mine);
+}
+function commitFarmer(rec,ownerId){rec.ownerId=ownerId;data.push(rec);draft=[];$('farmerName').value='';saveData();refresh();toast('Catatan petani tersimpan.')}
+
+function resolveTerms(rec,oid,mine){
+ const o=owners.find(x=>x.id===oid),ref=mine[mine.length-1],termText=t=>`Harga ${priceText(t)} · Bagi Hasil ${fmt(t.divider)}`;
+ pending={rec,oid,ref};
+ openModal('Harga atau bagi hasil berbeda',
+  `<p>Data <b>${esc(o.name)}</b> sebelumnya memakai <b>${esc(termText(ref))}</b>.<br>Catatan petani ini memakai <b>${esc(termText(rec))}</b>.</p>`,
+  `<button class="ghost" data-act="useOld">Ubah</button><button class="primary" data-act="addOwnerFor">Tambah Pemilik</button>`
+ );
+}
+
+/* Edit & Hapus Catatan */
+function openEdit(id){
+ const t=findTx(id);if(!t)return;
+ editState={id:t.id,sacks:[...t.sacks]};menuFor=null;
+ openModal('Edit Jumlah',`<div class="muted" style="margin-bottom:12px">Ubah setiap karung secara terpisah. Perubahan hanya berlaku untuk ${esc(t.name)}.</div><div class="edit-list" id="editList"></div><div class="row" style="margin-top:12px"><div class="field"><label for="newEditWeight">Berat karung baru (kg)</label><input id="newEditWeight" type="number" min="0.01" step="0.01" placeholder="Berat kg"></div><button class="primary" data-act="editAdd">+ Tambah karung</button></div>`,
+ `<button class="ghost" data-act="close">Batal</button><button class="primary" data-act="editSave">Simpan perubahan</button>`);
+ renderEditRows();
+}
+function renderEditRows(){$('editList').innerHTML=editState.sacks.map((v,i)=>`<div class="edit-row"><span>Karung ${i+1}</span><input type="number" min="0.01" step="0.01" value="${v}" data-i="${i}" class="editValue"><button class="danger" data-act="editRemove" data-i="${i}">Hapus</button></div>`).join('')}
+$('modalBody').addEventListener('change',e=>{
+ const el=e.target;if(!el.classList.contains('editValue')||!editState)return;
+ const v=Number(el.value);
+ if(v>0&&Number.isFinite(v))editState.sacks[el.dataset.i]=v;else{el.value=editState.sacks[el.dataset.i];toast('Berat harus lebih dari 0.')}
+});
+function deleteFarmer(id){
+ menuFor=null;const t=findTx(id);if(!t)return;
+ confirmModal('Konfirmasi Hapus',`<p>Hapus catatan <b>${esc(t.name)}</b>? Tindakan ini tidak dapat dibatalkan.</p>`,'Hapus Catatan',()=>{data=data.filter(x=>x!==t);saveData();refresh();toast('Catatan petani dihapus.')});
+}
+function deleteTx(id){
+ const t=findTx(id);if(!t)return toast('Transaksi tidak ditemukan.');
+ confirmModal('Konfirmasi Hapus Transaksi',`<p>Hapus transaksi <b>${esc(t.name)}</b> tanggal <b>${dateOnly(t.created)}</b>? Data ini juga akan dihapus dari ringkasan dan laporan setiap petani.</p>`,'Hapus Transaksi',()=>{data=data.filter(x=>x!==t);saveData();refresh();toast('Transaksi berhasil dihapus.')});
+}
+
+function resetAll(){
+ confirmModal('Kosongkan data','<p>Hapus seluruh data petani, nama pemilik, Harga per Kwintal, dan Bagi Hasil? Aplikasi akan kembali seperti baru awal masuk.</p>','Kosongkan data',()=>{
+  store.clear();
+  data=[];draft=[];owners=[{id:1,name:DEFAULT_OWNER}];activeOwner=null;settings=null;menuFor=null;pending=null;
+  $('farmerName').value='';$('weight').value='';$('historySearch').value='';$('historyDate').value='';
+  syncSettingsForm();refresh();toast('Semua data dikosongkan.');
+ });
+}
+
+/* ===== Pemilik ===== */
+function uniqueDefault(){let n=DEFAULT_OWNER,i=2;while(owners.some(x=>x.name.toLowerCase()===n.toLowerCase()))n=DEFAULT_OWNER+' '+i++;return n}
+function visibleOwners(){
+ const namedExists=owners.some(o=>!isDefaultOwner(o.name));
+ return owners.filter(o=>!(namedExists&&isDefaultOwner(o.name)&&!rowsOf(o.id).length));
+}
+function ownerForm({id,after,replaceDefault}={}){
+ const o=owners.find(x=>x.id===id);
+ openModal(o?'Ubah Nama Pemilik':'Tambah Pemilik',
+  `<div class="field"><label for="ownerName">Nama Pemilik</label><input id="ownerName" maxlength="40" placeholder="${DEFAULT_OWNER}" value="${o&&!isDefaultOwner(o.name)?esc(o.name):''}"></div>`,
+  `<button class="ghost" data-act="close">Batal</button><button class="primary" id="okOwner">${o?'Simpan':'Tambah'}</button>`
+ );
+ const save=()=>{
+  const rawName=cap($('ownerName').value);
+  if(o){
+   const name=rawName||uniqueDefault();
+   if(owners.some(x=>x!==o&&x.name.toLowerCase()===name.toLowerCase()))return toast('Nama pemilik sudah ada.');
+   o.name=name;
+   saveOwners();closeModal();refresh();
+   toast('Nama pemilik diperbarui.');
+   return;
+  }
+  const defOwner=replaceDefault&&owners.length===1&&isDefaultOwner(owners[0].name)&&!rowsOf(owners[0].id).length?owners[0]:null;
+  if(defOwner){
+   if(!rawName){closeModal();return;}
+   defOwner.name=rawName;
+   setActive(defOwner.id);
+   saveOwners();closeModal();refresh();
+   if(after)after(defOwner.id);
+   else toast('Nama pemilik ditambahkan.');
+   return;
+  }
+  const name=rawName||uniqueDefault();
+  if(owners.some(x=>x.name.toLowerCase()===name.toLowerCase()))return toast('Nama pemilik sudah ada.');
+  const nid=Date.now();
+  owners.push({id:nid,name});
+  setActive(nid);
+  saveOwners();closeModal();refresh();
+  if(after)after(nid);
+  else toast('Pemilik ditambahkan.');
+ };
+ $('okOwner').onclick=save;$('ownerName').onkeydown=e=>{if(e.key==='Enter')save()};
+ setTimeout(()=>$('ownerName').focus(),50);
+}
+function removeOwner(id){
+ owners=owners.filter(o=>o.id!==id);
+ if(!owners.length)owners=[{id:1,name:DEFAULT_OWNER}];
+ if(!owners.some(o=>o.id===activeOwner))setActive(owners[0].id);
+ saveOwners();refresh();
+}
+
+/* ===== Riwayat Transaksi ===== */
+function filteredRows(){
+ const q=$('historySearch').value.toLowerCase(),day=$('historyDate').value;
+ return data.filter(t=>t.name.toLowerCase().includes(q)&&(!day||dayKey(t.created)===day)).sort((x,y)=>posOf(x)-posOf(y));
+}
+const ownerGroups=()=>{const rows=filteredRows();return visibleOwners().map(o=>({...o,rows:rows.filter(t=>ownerOf(t)===o.id)})).filter(g=>g.rows.length)};
+function renderHistory(){
+ const none=!data.length;
+ ['historySummary','historyToolbar','historyNote'].forEach(id=>$(id).hidden=none);
+ $('historyActions').hidden=false;
+ if(none){$('historyTable').innerHTML=emptyBox('Belum ada transaksi — tekan "WA Pemilik" untuk langsung membuka WhatsApp.');return}
+ const z=totalsOf(data);
+ $('historySummary').innerHTML=`<div class="summary-note" style="margin:8px 0 12px">${data.length} transaksi tersimpan</div><div class="summary-kpis">${[['Seluruh padi',z.kg,z.price],['Hasil petani',z.farmer,z.farmerPrice],['Padi pemilik',z.owner,z.ownerPrice]].map(([n,kg,rp])=>`<div class="summary-kpi"><small>${n}</small><b>${fmt(kg)} kg</b><span>${rup(rp)}</span></div>`).join('')}</div><div class="panel" style="margin-top:14px"><h2>Diagram Bagi Hasil Petani</h2>${donutHTML(z)}</div>`;
+ $('historyTable').innerHTML=`<div class="list-head"><h2>Daftar Transaksi</h2><button class="wa" data-act="newOwner">+ Pemilik</button></div>${ownersHTML()}`;
+}
+function donutHTML(z){
+ const byFarmer=new Map();
+ data.forEach(t=>byFarmer.set(t.name,(byFarmer.get(t.name)||0)+txCalc(t).farmerPrice));
+ const colors=['#16834b','#e1a23b','#3984c6','#bd5b75','#8766b4','#4b9b9b','#9a784d'];
+ const pieces=[...byFarmer].sort((a,b)=>b[1]-a[1]).map(([name,value],i)=>({name,value,color:colors[i%7]}));
+ pieces.push({name:'Harga padi pemilik',value:z.ownerPrice,color:'#9aa4ad'});
+ const grand=sum(pieces.map(p=>p.value));let angle=0,labels='';
+ const stops=pieces.map(p=>{
+  const from=angle,share=p.value/grand,end=Math.max(from,(angle+=share*360)-1.5);
+  p.pct=(share*100).toLocaleString('id-ID',{maximumFractionDigits:1})+'%';p.small=share<.04;
+  if(!p.small){const m=(from+angle)/2*Math.PI/180;labels+=`<span class="pie-label" style="left:${50+39*Math.sin(m)}%;top:${50-39*Math.cos(m)}%">${p.pct}</span>`}
+  return `${p.color} ${from}deg ${end}deg,#fff ${end}deg ${angle}deg`;
+ }).join(',');
+ return `<div class="pie-wrap"><div class="pie-chart" style="background:conic-gradient(${stops})"><div class="donut-center"><small>Total nilai</small><b>${fmt(z.kg)} kg</b><b>${rup(grand)}</b></div>${labels}</div><div class="pie-legend">${pieces.map(p=>`<div class="legend-card"><div class="legend-row"><i class="legend-dot" style="background:${p.color}"></i><span>${esc(p.name)}${p.small?' ('+p.pct+')':''}</span><span>${rup(p.value)}</span></div><div class="legend-bar"><i style="width:${p.value/grand*100}%;background:${p.color}"></i></div></div>`).join('')}</div></div>`;
+}
+function ownersHTML(){
+ const rows=filteredRows(),listOwners=visibleOwners();
+ return listOwners.map(o=>{
+  const list=rows.filter(t=>ownerOf(t)===o.id),canRemove=listOwners.length>1&&!rowsOf(o.id).length;
+  const trs=list.map(t=>{const c=txCalc(t);return `<tr data-id="${t.id}"><td class="drag nowrap">${dateOnly(t.created)}</td><td class="drag">${esc(t.name)}</td><td class="drag">${fmt(c.kg)}</td><td class="drag">${fmt(c.farmer)}</td><td class="drag">${rup(c.farmerPrice)}</td><td><button class="wa" data-act="sendFarmer" data-id="${t.id}">Kirim WA</button></td><td><button class="delete" data-act="deleteTx" data-id="${t.id}">Hapus Transaksi</button></td></tr>`}).join('')
+   ||`<tr><td colspan="7" class="muted">Belum ada transaksi.</td></tr>`;
+  return `<div class="owner-block" data-owner="${o.id}"><div class="owner-head"><b class="owner-name">👤 ${esc(o.name)}</b><button class="ghost" data-act="renameOwner" data-id="${o.id}">Ubah nama</button>${canRemove?`<button class="ghost" data-act="removeOwner" data-id="${o.id}">Hapus</button>`:''}</div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama Petani</th><th>Berat (kg)</th><th>Hasil Petani (kg)</th><th>Nilai Petani (Rp)</th><th>WA Petani</th><th>Aksi</th></tr></thead><tbody>${trs}</tbody></table></div></div>`;
+ }).join('');
+}
+
+/* ===== Drag & Drop Baris Transaksi (Tekan Tahan) ===== */
+function placeRow(id,ownerId,targetId,after){
+ const t=findTx(id);if(!t||id===targetId)return;
+ const list=rowsOf(ownerId).filter(x=>x!==t).sort((x,y)=>posOf(x)-posOf(y));
+ let i=list.findIndex(x=>Number(x.id)===targetId);i=i<0?list.length:i+(after?1:0);
+ list.splice(i,0,t);t.ownerId=ownerId;list.forEach((x,n)=>x.pos=n+1);saveData();renderHistory();
+}
+let drag=null,holdTimer=null,hold=null,lastTouch=0;
+const clearMarks=()=>document.querySelectorAll('.drop-before,.drop-after,.drop-owner').forEach(e=>e.classList.remove('drop-before','drop-after','drop-owner'));
+function startDrag(tr,x,y){
+ drag={id:Number(tr.dataset.id),tr,x,y,target:null};tr.classList.add('dragging');
+ drag.tag=Object.assign(document.createElement('div'),{className:'drag-tag',textContent:tr.cells[1].textContent});document.body.appendChild(drag.tag);
+ drag.timer=setInterval(()=>{const d=drag.y<80?-12:drag.y>innerHeight-80?12:0;if(d){scrollBy(0,d);moveDrag(drag.x,drag.y)}},30);
+ navigator.vibrate&&navigator.vibrate(30);moveDrag(x,y);
+}
+function moveDrag(x,y){
+ Object.assign(drag,{x,y,target:null});drag.tag.style.left=x+12+'px';drag.tag.style.top=y-36+'px';clearMarks();
+ const el=document.elementFromPoint(x,y),block=el&&el.closest('.owner-block');if(!block)return;
+ const row=el.closest('tr[data-id]'),ownerId=Number(block.dataset.owner);
+ if(row){const r=row.getBoundingClientRect(),after=y>r.top+r.height/2;row.classList.add(after?'drop-after':'drop-before');drag.target={ownerId,targetId:Number(row.dataset.id),after}}
+ else{block.classList.add('drop-owner');drag.target={ownerId}}
+}
+function endDrag(ok){
+ clearTimeout(holdTimer);hold=null;if(!drag)return;
+ const d=drag;drag=null;clearInterval(d.timer);d.tag.remove();d.tr.classList.remove('dragging');clearMarks();
+ if(ok&&d.target)placeRow(d.id,d.target.ownerId,d.target.targetId,d.target.after);
+}
+function pressDown(e,x,y){
+ const cell=e.target.closest&&e.target.closest('#historyTable td.drag');if(!cell)return;
+ hold={x,y};holdTimer=setTimeout(()=>startDrag(cell.parentElement,x,y),350);
+}
+function pressMove(e,x,y){
+ if(drag){if(e.cancelable)e.preventDefault();moveDrag(x,y)}
+ else if(hold&&Math.hypot(x-hold.x,y-hold.y)>10){clearTimeout(holdTimer);hold=null}
+}
+const isMouse=()=>Date.now()-lastTouch>800;
+document.addEventListener('touchstart',e=>{lastTouch=Date.now();if(e.touches.length===1)pressDown(e,e.touches[0].clientX,e.touches[0].clientY)},{passive:false});
+document.addEventListener('touchmove',e=>pressMove(e,e.touches[0].clientX,e.touches[0].clientY),{passive:false});
+document.addEventListener('touchend',()=>{lastTouch=Date.now();endDrag(true)});
+document.addEventListener('touchcancel',()=>endDrag(false));
+document.addEventListener('mousedown',e=>{if(e.button===0&&isMouse())pressDown(e,e.clientX,e.clientY)});
+document.addEventListener('mousemove',e=>pressMove(e,e.clientX,e.clientY));
+document.addEventListener('mouseup',()=>{if(isMouse())endDrag(true)});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#historyTable td.drag'))e.preventDefault()});
+
+/* ===== Pesan WhatsApp (Langsung Masuk WA & Kembali ke Riwayat) ===== */
+function openWA(text=''){
+ showTab('history');
+ const encoded=text?`?text=${encodeURIComponent(text)}`:'';
+ const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+ if(isMobile){
+  window.location.href=`whatsapp://send${encoded}`;
+ }else{
+  window.open(`https://wa.me/${encoded}`,'_blank','noopener');
+ }
+}
+const hargaText=rows=>{const u=(settings&&settings.unit)||'Kw';return uniq(rows.map(t=>rpw(t.price*FACTOR[u])+'/'+unitName(u))).join(', ')||'-'};
+const bagiList=rows=>uniq(rows.map(t=>fmt(t.divider))).join(', ')||'-';
+function sendFarmer(id){
+ const t=findTx(id);if(!t)return openWA('Halo, berikut informasi hasil panen dari GABAH DIGITAL.');
+ const c=txCalc(t);
+ openWA([`*_Halo ${t.name} 👋_*`,`> Terima kasih sudah panen${dayKey(t.created)===dayKey()?' hari ini':''}.`,`> Berikut rincian hasil panen ${t.name} :`,'',`panen hari ${hariTgl(t.created)}.`,
+  `✅Total Panen : *${fmt(c.kg)} kg*`,`✅Bagi Hasil : *${fmt(c.farmer)} kg*`,`*_Harga Bagi Hasil : ${rpw(c.farmerPrice)}_*`,'',
+  '> Semoga berkah hasilnya. Bapak/Ibu. Terima kasih 🙏','- Pengelola Panen'].join('\n'));
+}
+function sendOwner(id){
+ const groups=ownerGroups();
+ if(!groups.length){
+  const cur=owners.find(o=>o.id===activeId());
+  const greeting=cur&&!isDefaultOwner(cur.name)?`Halo ${cur.name} 👋`:'Halo 👋';
+  return openWA(`${greeting}\nBerikut pesan dari *GABAH DIGITAL* (belum ada data transaksi).`);
+ }
+ if(id===undefined&&groups.length>1)return openModal('Kirim WA ke pemilik',`<div class="choice">${groups.map(g=>`<button class="wa" data-act="sendOwnerTo" data-id="${g.id}">${esc(g.name)}</button>`).join('')}</div>`);
+ const group=groups.find(g=>g.id===id)||groups[0],rows=group.rows,one=uniq(rows.map(t=>dayKey(t.created))).length===1,z=totalsOf(rows);
+ const items=rows.map((t,i)=>{const c=txCalc(t);return [`${i+1}. *${t.name}*${one?'':' ('+dateOnly(t.created)+')'}`,`Hasil Petani : ${fmt(c.kg)} kg`,`Bagi Hasil Petani : ${fmt(c.farmer)} kg`,`Harga : ${rpw(c.farmerPrice)}`].join('\n')}).join('\n\n');
+ openWA([`*Halo ${group.name} 👋*`,`Berikut Laporan Rekap Panen${one?' hari '+hariTgl(rows[0].created):''}:`,'',items,'','-----------------------','*_REKAP AKHIR_*',
+  `Bagi Hasil : ${bagiList(rows)}`,'Harga Padi :',`*${hargaText(rows)}*`,
+  '*Total Padi :*',`- *${fmt(z.kg)} kg*`,`- *${rpw(z.price)}*`,
+  'Bagi Hasil Petani :',`- ${fmt(z.farmer)} kg`,`- ${rpw(z.farmerPrice)}`,'',
+  '*Total Padi Pemilik :*',`*_Berat : ${fmt(z.owner)} kg_*`,`*_Harga : ${rpw(z.ownerPrice)}_*`,'','> Terima kasih, Bapak/Ibu 🙏','- Pengelola Panen'].join('\n'));
+}
+
+/* ===== Cetak PDF ===== */
+function printTitle(groups){
+ const d=new Date(),day=d.getDate()+d.toLocaleDateString('id-ID',{month:'short'}).replace('.','');
+ const names=uniq(groups.map(g=>g.name.trim()).filter(n=>n&&!isDefaultOwner(n)).map(n=>n.replace(/[\\/:*?"<>|]/g,'')));
+ return 'Laporan.'+day+(names.length?'.'+names.join('_'):'');
+}
+function buildPrint(){
+ const groups=ownerGroups(),split=printMode==='pisah';
+ const head=`<h1>Laporan Panen Gabah Digital</h1><div class="muted">Dicetak ${dateOnly()}</div>`;
+ const kpi=(n,kg,rp)=>`<div class="kpi"><small>${n}</small><b>${fmt(kg)} kg</b><b>${rup(rp)}</b></div>`;
+ const section=({name,rows})=>{
+  const z=totalsOf(rows);
+  const rawName=(name&&name.trim())?name.trim():DEFAULT_OWNER;
+  const ownerHeading=isDefaultOwner(rawName)?rawName:`Nama Pemilik : ${rawName}`;
+  return `<h2 class="owner-title">${esc(ownerHeading)}</h2>
+  <div class="report-banner"><span>Harga Padi : ${hargaText(rows)}</span><span>Jumlah Petani : ${new Set(rows.map(t=>t.name)).size} Orang</span><span>Bagi Hasil : ${bagiList(rows)}</span></div>
+  <div class="report-kpis">${kpi('Seluruh padi',z.kg,z.price)}${kpi('Hasil petani',z.farmer,z.farmerPrice)}${kpi('Padi pemilik',z.owner,z.ownerPrice)}</div>
+  <table><thead><tr><th>Tanggal</th><th>Nama Petani</th><th>Hasil Petani (kg)</th><th>Bagi Hasil Petani (kg)</th><th>Bagi Hasil Petani (Rp)</th></tr></thead><tbody>${rows.map(t=>{const c=txCalc(t);return `<tr><td>${dateOnly(t.created)}</td><td>${esc(t.name)}</td><td>${fmt(c.kg)} kg</td><td>${fmt(c.farmer)} kg</td><td>${rup(c.farmerPrice)}</td></tr>`}).join('')}<tr class="total"><td colspan="2">Total</td><td>${fmt(z.kg)} kg</td><td>${fmt(z.farmer)} kg</td><td>${rup(z.farmerPrice)}</td></tr></tbody></table>`;
+ };
+ $('printArea').innerHTML=!groups.length?head+'<p>Belum ada transaksi.</p>':split?groups.map((g,i)=>`<div class="${i?'new-page':''}">${head}${section(g)}</div>`).join(''):head+groups.map(section).join('');
+ document.title=printTitle(groups);
+}
+function printReport(mode){printMode=mode;closeModal();buildPrint();setTimeout(()=>window.print(),100)}
+window.addEventListener('beforeprint',buildPrint);
+window.addEventListener('afterprint',()=>{document.title=PAGE_TITLE;printMode='gabung'});
+
+/* ===== Navigasi & Event Delegation ===== */
+function showTab(tab){
+ const history=tab==='history';
+ $('docBtn').classList.toggle('active',history);$('docBtn').setAttribute('aria-pressed',history);$('docBtn').title=history?'Kembali ke Dashboard':'Riwayat Transaksi';
+ $('dashboardTab').hidden=history;$('historyTab').hidden=!history;scrollTo(0,0);
+ if(history)renderHistory();
+}
+const act={
+ installApp,
+ toggleTab:()=>showTab($('historyTab').hidden?'history':'dashboard'),
+ openSettings:()=>openSettings(false),closeSettings,saveSettings,close:closeModal,
+ addSack,saveFarmer,reset:resetAll,
+ menu:el=>{const id=Number(el.dataset.id);menuFor=menuFor===id?null:id;render()},
+ editFarmer:el=>openEdit(el.dataset.id),deleteFarmer:el=>deleteFarmer(el.dataset.id),
+ editAdd:()=>{const v=Number($('newEditWeight').value);if(!(v>0))return toast('Berat karung harus lebih dari 0.');editState.sacks.push(v);$('newEditWeight').value='';renderEditRows()},
+ editRemove:el=>{editState.sacks.splice(Number(el.dataset.i),1);renderEditRows()},
+ editSave:()=>{if(!editState.sacks.length)return toast('Minimal satu karung harus tersisa.');findTx(editState.id).sacks=[...editState.sacks];saveData();closeModal();refresh();toast('Jumlah karung berhasil diperbarui.')},
+ ownerBtn:()=>{const cur=owners.find(o=>o.id===activeId());cur&&!isDefaultOwner(cur.name)?ownerForm({id:cur.id}):ownerForm({replaceDefault:true})},
+ newOwner:()=>ownerForm({replaceDefault:true}),renameOwner:el=>ownerForm({id:Number(el.dataset.id)}),removeOwner:el=>removeOwner(Number(el.dataset.id)),
+ useOld:()=>{const{rec,oid,ref}=pending;Object.assign(rec,{price:ref.price,unit:ref.unit,divider:ref.divider});closeModal();commitFarmer(rec,oid)},
+ addOwnerFor:()=>{const rec=pending.rec;closeModal();ownerForm({replaceDefault:true,after:id=>commitFarmer(rec,id)})},
+ sendFarmer:el=>sendFarmer(el.dataset.id),deleteTx:el=>deleteTx(el.dataset.id),
+ sendOwner:()=>sendOwner(),sendOwnerTo:el=>{closeModal();sendOwner(Number(el.dataset.id))},
+ print:()=>ownerGroups().length<2?printReport('gabung'):openModal('Cetak PDF','<p>Ada lebih dari satu pemilik padi. Pilih bentuk cetak:</p><div class="choice"><button class="primary" data-act="printJoin">Satu lembar</button><button class="primary" data-act="printSplit">Pisah Pemilik</button></div>'),
+ printJoin:()=>printReport('gabung'),printSplit:()=>printReport('pisah'),
+ clearFilter:()=>{$('historySearch').value=$('historyDate').value='';renderHistory()}
+};
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');
+ if(el)return act[el.dataset.act](el);
+ if(e.target.id==='modalBg')closeModal();
+ else if(e.target.id==='settingsBg')closeSettings();
+});
+$('historySearch').addEventListener('input',renderHistory);$('historyDate').addEventListener('change',renderHistory);
+
+/* ===== Inisialisasi ===== */
+syncSettingsForm();render();
+</script>
+</body>
+</html>
