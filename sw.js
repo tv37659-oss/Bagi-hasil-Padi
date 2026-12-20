@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gabah-digital-v5';
+const CACHE_NAME = 'gabah-digital-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -7,33 +7,27 @@ const ASSETS = [
   './icon-512.png'
 ];
 
+const assetUrl = asset => new URL(asset, self.registration.scope).href;
+const appShellUrl = assetUrl('./index.html');
+
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(async cache => {
-      for (const asset of ASSETS) {
-        try {
-          const res = await fetch(new Request(asset, { cache: 'reload' }));
-          if (res && res.ok) {
-            await cache.put(asset, res);
-          }
-        } catch (_) {}
-      }
-    })
-  );
-  self.skipWaiting();
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(ASSETS.map(assetUrl));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(k => k.startsWith('gabah-digital-') && k !== CACHE_NAME)
-          .map(k => caches.delete(k))
-      )
-    )
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter(key => key.startsWith('gabah-digital-') && key !== CACHE_NAME)
+        .map(key => caches.delete(key))
+    );
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', event => {
@@ -43,23 +37,19 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   if (event.request.mode === 'navigate') {
+    const update = caches.open(CACHE_NAME).then(cache =>
+      fetch(event.request).then(async response => {
+        if (response.ok) {
+          await cache.put(appShellUrl, response.clone());
+        }
+        return response;
+      })
+    ).catch(() => null);
+
+    event.waitUntil(update.then(() => undefined));
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached =
-        (await cache.match('./index.html')) ||
-        (await cache.match('./')) ||
-        (await caches.match(event.request, { ignoreSearch: true }));
-
-      const networkFetch = fetch(event.request)
-        .then(res => {
-          if (res && res.ok) {
-            cache.put('./index.html', res.clone());
-          }
-          return res;
-        })
-        .catch(() => null);
-
-      return cached || (await networkFetch) || Response.error();
+      return (await cache.match(appShellUrl)) || (await update) || Response.error();
     })());
     return;
   }
@@ -70,13 +60,13 @@ self.addEventListener('fetch', event => {
     if (cached) return cached;
 
     try {
-      const res = await fetch(event.request);
-      if (res && res.ok) {
-        cache.put(event.request, res.clone());
+      const response = await fetch(event.request);
+      if (response.ok) {
+        await cache.put(event.request, response.clone());
       }
-      return res;
+      return response;
     } catch (_) {
-      return (await cache.match('./index.html')) || Response.error();
+      return (await cache.match(appShellUrl)) || Response.error();
     }
   })());
 });
