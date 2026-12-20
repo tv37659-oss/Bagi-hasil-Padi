@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gabah-digital-v4';
+const CACHE_NAME = 'gabah-digital-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,16 @@ const ASSETS = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(async cache => {
+      for (const asset of ASSETS) {
+        try {
+          const res = await fetch(new Request(asset, { cache: 'reload' }));
+          if (res && res.ok) {
+            await cache.put(asset, res);
+          }
+        } catch (_) {}
+      }
+    })
   );
   self.skipWaiting();
 });
@@ -31,41 +40,43 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  const isSameOrigin = url.origin === self.location.origin;
+  if (url.origin !== self.location.origin) return;
 
-  if (event.request.mode === 'navigate' && isSameOrigin) {
-    event.respondWith(
-      fetch(event.request)
+  if (event.request.mode === 'navigate') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached =
+        (await cache.match('./index.html')) ||
+        (await cache.match('./')) ||
+        (await caches.match(event.request, { ignoreSearch: true }));
+
+      const networkFetch = fetch(event.request)
         .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
+          if (res && res.ok) {
+            cache.put('./index.html', res.clone());
+          }
           return res;
         })
-        .catch(async () => {
-          const cache = await caches.open(CACHE_NAME);
-          return (
-            (await cache.match(event.request, { ignoreSearch: true })) ||
-            (await cache.match('./index.html')) ||
-            (await cache.match('./'))
-          );
-        })
-    );
+        .catch(() => null);
+
+      return cached || (await networkFetch) || Response.error();
+    })());
     return;
   }
 
-  if (isSameOrigin) {
-    event.respondWith(
-      caches.match(event.request).then(cached => {
-        if (cached) return cached;
-        return fetch(event.request).then(res => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-          }
-          return res;
-        });
-      })
-    );
-  }
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(event.request, { ignoreSearch: true });
+    if (cached) return cached;
+
+    try {
+      const res = await fetch(event.request);
+      if (res && res.ok) {
+        cache.put(event.request, res.clone());
+      }
+      return res;
+    } catch (_) {
+      return (await cache.match('./index.html')) || Response.error();
+    }
+  })());
 });
-          
