@@ -286,7 +286,7 @@ data.forEach(t=>t.name=cap(t.name));
 let owners=store.get(K.owners,[]);
 if(!owners.length)owners=[{id:1,name:DEFAULT_OWNER}];
 let activeOwner=store.get(K.active,null),settings=store.get(K.settings,null);
-let draft=[],menuFor=null,editState=null,pending=null,forced=false,deferredInstall=null,transactionListsCollapsed=false,chartOwnerId='';
+let draft=[],menuFor=null,editState=null,pending=null,forced=false,printMode='gabung',deferredInstall=null,transactionListsCollapsed=false,chartOwnerId='';
 
 const saveData=()=>store.set(KEY,data),saveOwners=()=>store.set(K.owners,owners);
 const activeId=()=>owners.some(o=>o.id===activeOwner)?activeOwner:owners[0].id;
@@ -665,7 +665,7 @@ function printTitle(groups){
  return 'Laporan.'+day+(names.length?'.'+names.join('_'):'');
 }
 function buildPrint(){
- const groups=ownerGroups();
+ const groups=ownerGroups(),split=printMode==='pisah';
  const pageWidth=210,pageHeight=297,margin=12,contentWidth=pageWidth-margin*2,contentHeight=pageHeight-margin*2;
  let pageRule=$('printPageRule');
  if(!pageRule){pageRule=document.createElement('style');pageRule.id='printPageRule';document.head.append(pageRule)}
@@ -721,14 +721,26 @@ function buildPrint(){
     page.tbody.append(grandTotal);
    }
   });
-  printArea.querySelectorAll('.print-page').forEach(page=>page.classList.add('joined'));
+  if(!split)printArea.querySelectorAll('.print-page').forEach(page=>page.classList.add('joined'));
  }
  if(previousStyle===null)printArea.removeAttribute('style');else printArea.setAttribute('style',previousStyle);
  document.title=printTitle(groups);
 }
-function printReport(){closeModal();buildPrint();setTimeout(()=>window.print(),100)}
+function openPrintOptions(){
+ const multipleOwners=ownerGroups().length>1;
+ if(!multipleOwners){printReport('gabung');return;}
+ openModal('Pengaturan Cetak','<div class="settings-fields"><div class="field"><label for="printModeSelect">Susunan laporan</label><select id="printModeSelect"><option value="gabung">Gabung jadi satu</option><option value="pisah">Pisah per pemilik</option></select></div></div>',
+  '<button class="ghost" data-act="close">Batal</button><button class="primary" data-act="printConfigured">Cetak PDF</button>');
+ $('printModeSelect').value=printMode;
+}
+function printReport(mode='gabung'){printMode=mode;closeModal();buildPrint();setTimeout(()=>window.print(),100)}
+function printConfigured(){
+ const mode=$('printModeSelect')?.value||'gabung';
+ if(!['gabung','pisah'].includes(mode))return toast('Pengaturan cetak tidak valid.');
+ printReport(mode);
+}
 window.addEventListener('beforeprint',buildPrint);
-window.addEventListener('afterprint',()=>{document.title=PAGE_TITLE});
+window.addEventListener('afterprint',()=>{document.title=PAGE_TITLE;printMode='gabung'});
 
 /* ===== Navigasi & Event Delegation ===== */
 function showTab(tab){
@@ -754,7 +766,7 @@ const act={
  addOwnerFor:()=>{const rec=pending.rec;closeModal();ownerForm({replaceDefault:true,after:id=>commitFarmer(rec,id)})},
  sendFarmer:el=>sendFarmer(el.dataset.id),deleteTx:el=>deleteTx(el.dataset.id),
  sendOwner:()=>sendOwner(),sendOwnerTo:el=>{closeModal();sendOwner(Number(el.dataset.id))},
- print:printReport,
+ print:openPrintOptions,printConfigured,
  toggleTransactionLists:()=>{transactionListsCollapsed=!transactionListsCollapsed;renderHistory()},
  selectChartOwner:el=>{chartOwnerId=el.dataset.id;renderHistory()},
  clearFilter:()=>{$('historySearch').value=$('historyDate').value='';renderHistory()}
