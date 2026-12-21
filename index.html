@@ -164,7 +164,7 @@ tr.drop-after td{box-shadow:inset 0 -3px 0 var(--green)}
 
 /* ===== Cetak PDF ===== */
 #printArea{display:none}
-#printArea .print-page{box-sizing:border-box;overflow:hidden;break-inside:avoid}
+#printArea .print-page{box-sizing:border-box;width:100%;break-inside:auto}
 #printArea .print-page h1{margin:0 0 4px;font-size:24px}
 #printArea .print-page .owner-title{margin:8px 0 0}
 #printArea .print-page .report-banner{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#f5f7f6;font-size:13px;font-weight:800}
@@ -186,15 +186,17 @@ tr.drop-after td{box-shadow:inset 0 -3px 0 var(--green)}
 #printArea .print-page .total td{border-top:2px solid var(--ink);font-weight:800}
 @media print{
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:auto;margin:6mm}
 body{background:#fff}
 header,footer,main>*:not(#printArea),.modal-bg,.toast,.install-bar{display:none!important}
 main{max-width:none;margin:0;padding:0}
-#printArea{display:block}
-#printArea .print-page{break-after:page}
+#printArea{display:block;width:100%}
+#printArea .print-page{width:100%;break-before:auto;break-after:page}
 #printArea .print-page:last-child{break-after:auto}
 #printArea .print-page.joined{height:auto;overflow:visible;break-after:auto}
 #printArea thead{display:table-header-group}
 #printArea tr{break-inside:avoid}
+#printArea table{width:100%!important}
 }
 </style>
 </head>
@@ -683,15 +685,13 @@ function printTitle(groups){
 }
 function buildPrint(){
  const groups=ownerGroups(),split=printMode==='pisah';
- const landscape=window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
- const pageWidth=landscape?297:210,pageHeight=landscape?210:297,margin=landscape?6:6,contentWidth=pageWidth-margin*2,contentHeight=pageHeight-margin*2;
  let pageRule=$('printPageRule');
  if(!pageRule){pageRule=document.createElement('style');pageRule.id='printPageRule';document.head.append(pageRule)}
- pageRule.textContent=`@page{size:${pageWidth}mm ${pageHeight}mm;margin:${margin}mm} #printArea .print-page{width:${contentWidth}mm;height:${contentHeight}mm}`;
+ pageRule.textContent='@page{size:auto;margin:6mm}';
  const head=`<h1>Laporan Panen Gabah Digital</h1><div class="muted">Dicetak ${dateOnly()}</div>`;
  const kpi=(n,kg,rp)=>`<div class="kpi"><small>${n}</small><b>${fmt(kg)} kg</b><b>${rup(rp)}</b></div>`;
  const printArea=$('printArea'),previousStyle=printArea.getAttribute('style');
- printArea.style.cssText=`display:block;position:fixed;left:-10000px;top:0;width:${contentWidth}mm;visibility:hidden;pointer-events:none`;
+ printArea.style.cssText='display:block;position:fixed;left:-10000px;top:0;width:100%;visibility:hidden;pointer-events:none';
  printArea.innerHTML='';
  if(!groups.length){
   printArea.innerHTML=head+'<p>Belum ada transaksi.</p>';
