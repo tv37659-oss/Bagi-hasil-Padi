@@ -301,10 +301,39 @@ function totalsOf(rows){return rows.reduce((z,t)=>{const c=txCalc(t);z.kg+=c.kg;
 
 /* ===== State Data ===== */
 let data=store.get(KEY,[]);if(!Array.isArray(data))data=[];
-data.forEach(t=>t.name=cap(t.name));
+data=data.map((t,index)=>{
+ if(!t||typeof t!=='object')return null;
+ const sacks=Array.isArray(t.sacks)?t.sacks.map(Number).filter(v=>Number.isFinite(v)&&v>0):[];
+ if(!sacks.length)return null;
+ const created=typeof t.created==='string'&&t.created&&!isNaN(new Date(t.created))?t.created:new Date().toISOString();
+ return {
+  id:Number.isFinite(Number(t.id))?Number(t.id):Date.now()+index,
+  name:cap(t.name),
+  price:Number(t.price)>0?Number(t.price):0,
+  unit:FACTOR[t.unit]?t.unit:'Kw',
+  divider:Number(t.divider)>0?Number(t.divider):0,
+  sacks,
+  created,
+  ownerId:Number.isFinite(Number(t.ownerId))?Number(t.ownerId):undefined,
+  pos:Number.isFinite(Number(t.pos))?Number(t.pos):undefined
+ };
+}).filter(Boolean);
 let owners=store.get(K.owners,[]);
+if(!Array.isArray(owners))owners=[];
+owners=owners.map((o,index)=>o&&typeof o==='object'?{id:Number.isFinite(Number(o.id))?Number(o.id):index+1,name:cap(o.name)||DEFAULT_OWNER}:null).filter(Boolean);
 if(!owners.length)owners=[{id:1,name:DEFAULT_OWNER}];
 let activeOwner=store.get(K.active,null),settings=store.get(K.settings,null);
+if(!settings||typeof settings!=='object'||Number(settings.price)<=0||Number(settings.divider)<=0||!FACTOR[settings.unit])settings=null;
+else settings={price:Number(settings.price),unit:settings.unit,divider:Number(settings.divider)};
+if(settings){
+ data.forEach(t=>{
+  if(!(Number(t.price)>0)){
+   t.price=settings.price/FACTOR[settings.unit];
+   t.unit=settings.unit;
+  }
+  if(!(Number(t.divider)>0))t.divider=settings.divider;
+ });
+}
 let draft=[],menuFor=null,editState=null,pending=null,forced=false,printMode='gabung',deferredInstall=null,transactionListsCollapsed=false,chartOwnerId='';
 
 const saveData=()=>store.set(KEY,data),saveOwners=()=>store.set(K.owners,owners);
@@ -518,6 +547,23 @@ function ownerForm({id,after,replaceDefault}={}){
  $('okOwner').onclick=save;$('ownerName').onkeydown=e=>{if(e.key==='Enter')save()};
  setTimeout(()=>$('ownerName').focus(),50);
 }
+function addOwnerName(rawName,after){
+ const name=cap(rawName);
+ if(!name)return toast('Nama pemilik baru wajib diisi.');
+ if(owners.some(x=>x.name.toLowerCase()===name.toLowerCase()))return toast('Nama pemilik sudah ada.');
+ const defOwner=owners.length===1&&isDefaultOwner(owners[0].name)&&!rowsOf(owners[0].id).length?owners[0]:null;
+ if(defOwner){
+  defOwner.name=name;
+  setActive(defOwner.id);
+ }else{
+  const nid=Date.now();
+  owners.push({id:nid,name});
+  setActive(nid);
+ }
+ saveOwners();closeModal();refresh();
+ if(after)after(activeId());
+ else toast('Pemilik ditambahkan dan dipilih.');
+}
 function openOwnerPicker(){
  const available=visibleOwners().filter(o=>!isDefaultOwner(o.name));
  const choices=available.map(o=>`<button class="${o.id===activeId()?'owner-badge':'wa'}" data-act="selectOwner" data-id="${o.id}">${esc(o.name)}${o.id===activeId()?' <b>✓ Aktif</b>':''}</button>`).join('');
@@ -525,21 +571,7 @@ function openOwnerPicker(){
   `${choices?`<div class="choice">${choices}</div>`:''}<div class="field"><label for="ownerName">Nama Pemilik Baru</label><input id="ownerName" maxlength="40" placeholder="Contoh: Bapak Hadi"></div>`,
   `<button class="ghost" data-act="close">Batal</button><button class="primary" id="okOwner">Tambah Pemilik Baru</button>`
  );
- const save=()=>{
-  const rawName=cap($('ownerName').value);
-  if(!rawName)return toast('Nama pemilik baru wajib diisi.');
-  if(owners.some(x=>x.name.toLowerCase()===rawName.toLowerCase()))return toast('Nama pemilik sudah ada.');
-  const defOwner=owners.length===1&&isDefaultOwner(owners[0].name)&&!rowsOf(owners[0].id).length?owners[0]:null;
-  if(defOwner){
-   defOwner.name=rawName;
-   setActive(defOwner.id);
-  }else{
-   const nid=Date.now();
-   owners.push({id:nid,name:rawName});
-   setActive(nid);
-  }
-  saveOwners();closeModal();refresh();toast('Pemilik ditambahkan dan dipilih.');
- };
+ const save=()=>addOwnerName($('ownerName').value);
  $('okOwner').onclick=save;$('ownerName').onkeydown=e=>{if(e.key==='Enter')save()};
  setTimeout(()=>$('ownerName').focus(),50);
 }
@@ -553,7 +585,7 @@ function removeOwner(id){
 /* ===== Riwayat Transaksi ===== */
 function filteredRows(){
  const q=$('historySearch').value.toLowerCase(),day=$('historyDate').value;
- return data.filter(t=>t.name.toLowerCase().includes(q)&&(!day||dayKey(t.created)===day)).sort((x,y)=>posOf(x)-posOf(y));
+ return data.filter(t=>String(t.name||'').toLowerCase().includes(q)&&(!day||dayKey(t.created)===day)).sort((x,y)=>posOf(x)-posOf(y));
 }
 const ownerGroups=()=>{const rows=filteredRows();return visibleOwners().map(o=>({...o,rows:rows.filter(t=>ownerOf(t)===o.id)})).filter(g=>g.rows.length)};
 function renderHistory(){
@@ -576,14 +608,14 @@ function donutHTML(rows,z){
  const colors=['#16834b','#e1a23b','#3984c6','#bd5b75','#8766b4','#4b9b9b','#9a784d'];
  const pieces=[...byFarmer].sort((a,b)=>b[1]-a[1]).map(([name,value],i)=>({name,value,color:colors[i%7]}));
  pieces.push({name:'Harga padi pemilik',value:z.ownerPrice,color:'#9aa4ad'});
- const grand=sum(pieces.map(p=>p.value));let angle=0,labels='';
+ const grand=sum(pieces.map(p=>p.value));const safeGrand=grand>0?grand:1;let angle=0,labels='';
  const stops=pieces.map(p=>{
-  const from=angle,share=p.value/grand,end=Math.max(from,(angle+=share*360)-1.5);
+  const from=angle,share=p.value/safeGrand,end=Math.max(from,(angle+=share*360)-1.5);
   p.pct=(share*100).toLocaleString('id-ID',{maximumFractionDigits:1})+'%';p.small=share<.04;
   if(!p.small){const m=(from+angle)/2*Math.PI/180;labels+=`<span class="pie-label" style="left:${50+39*Math.sin(m)}%;top:${50-39*Math.cos(m)}%">${p.pct}</span>`}
   return `${p.color} ${from}deg ${end}deg,#fff ${end}deg ${angle}deg`;
  }).join(',');
- return `<div class="pie-wrap"><div class="pie-chart" style="background:conic-gradient(${stops})"><div class="donut-center"><small>Total nilai</small><b>${fmt(z.kg)} kg</b><b>${rup(grand)}</b></div>${labels}</div><div class="pie-legend">${pieces.map(p=>`<div class="legend-card"><div class="legend-row"><i class="legend-dot" style="background:${p.color}"></i><span>${esc(p.name)}${p.small?' ('+p.pct+')':''}</span><span>${rup(p.value)}</span></div><div class="legend-bar"><i style="width:${p.value/grand*100}%;background:${p.color}"></i></div></div>`).join('')}</div></div>`;
+ return `<div class="pie-wrap"><div class="pie-chart" style="background:conic-gradient(${stops})"><div class="donut-center"><small>Total nilai</small><b>${fmt(z.kg)} kg</b><b>${rup(grand)}</b></div>${labels}</div><div class="pie-legend">${pieces.map(p=>`<div class="legend-card"><div class="legend-row"><i class="legend-dot" style="background:${p.color}"></i><span>${esc(p.name)}${p.small?' ('+p.pct+')':''}</span><span>${rup(p.value)}</span></div><div class="legend-bar"><i style="width:${p.value/safeGrand*100}%;background:${p.color}"></i></div></div>`).join('')}</div></div>`;
 }
 function ownersHTML(){
  const rows=filteredRows(),listOwners=visibleOwners();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gabah-digital-v8';
+const CACHE_NAME = 'gabah-digital-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -37,19 +37,17 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   if (event.request.mode === 'navigate') {
-    const update = caches.open(CACHE_NAME).then(cache =>
-      fetch(event.request).then(async response => {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(event.request);
         if (response.ok) {
           await cache.put(appShellUrl, response.clone());
         }
         return response;
-      })
-    ).catch(() => null);
-
-    event.waitUntil(update.then(() => undefined));
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      return (await cache.match(appShellUrl)) || (await update) || Response.error();
+      } catch {
+        return (await cache.match(appShellUrl)) || Response.error();
+      }
     })());
     return;
   }
