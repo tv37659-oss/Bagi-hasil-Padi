@@ -491,6 +491,31 @@ function ownerForm({id,after,replaceDefault}={}){
  $('okOwner').onclick=save;$('ownerName').onkeydown=e=>{if(e.key==='Enter')save()};
  setTimeout(()=>$('ownerName').focus(),50);
 }
+function openOwnerPicker(){
+ const available=visibleOwners().filter(o=>!isDefaultOwner(o.name));
+ const choices=available.map(o=>`<button class="${o.id===activeId()?'owner-badge':'wa'}" data-act="selectOwner" data-id="${o.id}">${esc(o.name)}${o.id===activeId()?' <b>✓ Aktif</b>':''}</button>`).join('');
+ openModal('Pilih atau Tambah Pemilik',
+  `${choices?`<div class="choice">${choices}</div><div class="summary-note" style="margin:12px 0 8px">Pemilik baru</div>`:' '}<div class="field"><label for="ownerName">Nama Pemilik Baru</label><input id="ownerName" maxlength="40" placeholder="Contoh: Bapak Hadi"></div>`,
+  `<button class="ghost" data-act="close">Batal</button><button class="primary" id="okOwner">Tambah Pemilik Baru</button>`
+ );
+ const save=()=>{
+  const rawName=cap($('ownerName').value);
+  if(!rawName)return toast('Nama pemilik baru wajib diisi.');
+  if(owners.some(x=>x.name.toLowerCase()===rawName.toLowerCase()))return toast('Nama pemilik sudah ada.');
+  const defOwner=owners.length===1&&isDefaultOwner(owners[0].name)&&!rowsOf(owners[0].id).length?owners[0]:null;
+  if(defOwner){
+   defOwner.name=rawName;
+   setActive(defOwner.id);
+  }else{
+   const nid=Date.now();
+   owners.push({id:nid,name:rawName});
+   setActive(nid);
+  }
+  saveOwners();closeModal();refresh();toast('Pemilik ditambahkan dan dipilih.');
+ };
+ $('okOwner').onclick=save;$('ownerName').onkeydown=e=>{if(e.key==='Enter')save()};
+ setTimeout(()=>$('ownerName').focus(),50);
+}
 function removeOwner(id){
  owners=owners.filter(o=>o.id!==id);
  if(!owners.length)owners=[{id:1,name:DEFAULT_OWNER}];
@@ -663,7 +688,8 @@ const act={
  editAdd:()=>{const v=Number($('newEditWeight').value);if(!(v>0))return toast('Berat karung harus lebih dari 0.');editState.sacks.push(v);$('newEditWeight').value='';renderEditRows()},
  editRemove:el=>{editState.sacks.splice(Number(el.dataset.i),1);renderEditRows()},
  editSave:()=>{if(!editState.sacks.length)return toast('Minimal satu karung harus tersisa.');findTx(editState.id).sacks=[...editState.sacks];saveData();closeModal();refresh();toast('Jumlah karung berhasil diperbarui.')},
- ownerBtn:()=>{const cur=owners.find(o=>o.id===activeId());cur&&!isDefaultOwner(cur.name)?ownerForm({id:cur.id}):ownerForm({replaceDefault:true})},
+ ownerBtn:openOwnerPicker,
+ selectOwner:el=>{setActive(Number(el.dataset.id));closeModal();refresh();toast('Pemilik dipilih.')},
  newOwner:()=>ownerForm({replaceDefault:true}),renameOwner:el=>ownerForm({id:Number(el.dataset.id)}),removeOwner:el=>removeOwner(Number(el.dataset.id)),
  useOld:()=>{const{rec,oid,ref}=pending;Object.assign(rec,{price:ref.price,unit:ref.unit,divider:ref.divider});closeModal();commitFarmer(rec,oid)},
  addOwnerFor:()=>{const rec=pending.rec;closeModal();ownerForm({replaceDefault:true,after:id=>commitFarmer(rec,id)})},
