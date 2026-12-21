@@ -542,7 +542,9 @@ function renderHistory(){
  $('historyActions').hidden=none;
  if(none){$('historyTable').innerHTML=emptyBox('Belum ada transaksi.');return}
  const z=totalsOf(data);
- $('historySummary').innerHTML=`<div class="summary-note" style="margin:8px 0 12px">${data.length} transaksi tersimpan</div><div class="summary-kpis">${[['Seluruh padi',z.kg,z.price],['Hasil petani',z.farmer,z.farmerPrice],['Padi pemilik',z.owner,z.ownerPrice]].map(([n,kg,rp])=>`<div class="summary-kpi"><small>${n}</small><b>${fmt(kg)} kg</b><span>${rup(rp)}</span></div>`).join('')}</div><div class="panel" style="margin-top:14px"><h2>Diagram Bagi Hasil Petani</h2>${donutHTML(z)}</div>`;
+ const chartOwnerIds=new Set(data.map(ownerOf));
+ const chartOwnerNames=owners.filter(o=>chartOwnerIds.has(o.id)).map(o=>esc(o.name)).join(', ');
+ $('historySummary').innerHTML=`<div class="summary-note" style="margin:8px 0 12px">${data.length} transaksi tersimpan</div><div class="summary-kpis">${[['Seluruh padi',z.kg,z.price],['Hasil petani',z.farmer,z.farmerPrice],['Padi pemilik',z.owner,z.ownerPrice]].map(([n,kg,rp])=>`<div class="summary-kpi"><small>${n}</small><b>${fmt(kg)} kg</b><span>${rup(rp)}</span></div>`).join('')}</div><div class="panel" style="margin-top:14px"><div class="summary-note" style="margin-bottom:8px">Nama Pemilik: <b>${chartOwnerNames}</b></div><h2>Diagram Bagi Hasil Petani</h2>${donutHTML(z)}</div>`;
  $('historyTable').innerHTML=`<div class="list-head"><h2>Daftar Transaksi</h2><button class="list-toggle" data-act="toggleTransactionLists" aria-expanded="${!transactionListsCollapsed}" aria-label="${transactionListsCollapsed?'Tampilkan':'Sembunyikan'} daftar data petani" title="${transactionListsCollapsed?'Tampilkan':'Sembunyikan'} daftar data petani"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>${ownersHTML()}`;
 }
 function donutHTML(z){
