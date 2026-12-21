@@ -122,6 +122,11 @@ button.reset{width:100%;padding:14px;background:var(--red);color:#fff}
 .legend-bar i{display:block;height:100%;border-radius:9px}
 .list-head{position:sticky;left:0;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px}
 .list-head h2{margin:0}
+button.list-toggle{display:grid;place-items:center;min-height:36px;width:36px;padding:4px;border:0;border-radius:50%;background:transparent;color:var(--muted);box-shadow:none}
+button.list-toggle:hover{background:transparent;box-shadow:none;color:var(--ink)}
+button.list-toggle:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+button.list-toggle svg{width:22px;height:22px;transition:transform .2s}
+button.list-toggle[aria-expanded="false"] svg{transform:rotate(180deg)}
 .owner-block{margin-bottom:18px;border:2px solid transparent;border-radius:14px}
 .owner-block.drop-owner{border-color:var(--green)}
 .owner-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;border-radius:14px;background:linear-gradient(90deg,#e0f3e8,#eef8f2)}
@@ -280,7 +285,7 @@ data.forEach(t=>t.name=cap(t.name));
 let owners=store.get(K.owners,[]);
 if(!owners.length)owners=[{id:1,name:DEFAULT_OWNER}];
 let activeOwner=store.get(K.active,null),settings=store.get(K.settings,null);
-let draft=[],menuFor=null,editState=null,pending=null,forced=false,printMode='gabung',deferredInstall=null;
+let draft=[],menuFor=null,editState=null,pending=null,forced=false,printMode='gabung',deferredInstall=null,transactionListsCollapsed=false;
 
 const saveData=()=>store.set(KEY,data),saveOwners=()=>store.set(K.owners,owners);
 const activeId=()=>owners.some(o=>o.id===activeOwner)?activeOwner:owners[0].id;
@@ -538,7 +543,7 @@ function renderHistory(){
  if(none){$('historyTable').innerHTML=emptyBox('Belum ada transaksi.');return}
  const z=totalsOf(data);
  $('historySummary').innerHTML=`<div class="summary-note" style="margin:8px 0 12px">${data.length} transaksi tersimpan</div><div class="summary-kpis">${[['Seluruh padi',z.kg,z.price],['Hasil petani',z.farmer,z.farmerPrice],['Padi pemilik',z.owner,z.ownerPrice]].map(([n,kg,rp])=>`<div class="summary-kpi"><small>${n}</small><b>${fmt(kg)} kg</b><span>${rup(rp)}</span></div>`).join('')}</div><div class="panel" style="margin-top:14px"><h2>Diagram Bagi Hasil Petani</h2>${donutHTML(z)}</div>`;
- $('historyTable').innerHTML=`<div class="list-head"><h2>Daftar Transaksi</h2><button class="wa" data-act="newOwner">+ Pemilik</button></div>${ownersHTML()}`;
+ $('historyTable').innerHTML=`<div class="list-head"><h2>Daftar Transaksi</h2><button class="list-toggle" data-act="toggleTransactionLists" aria-expanded="${!transactionListsCollapsed}" aria-label="${transactionListsCollapsed?'Tampilkan':'Sembunyikan'} daftar data petani" title="${transactionListsCollapsed?'Tampilkan':'Sembunyikan'} daftar data petani"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div${transactionListsCollapsed?' hidden':''}>${ownersHTML()}</div>`;
 }
 function donutHTML(z){
  const byFarmer=new Map();
@@ -741,6 +746,7 @@ const act={
  sendOwner:()=>sendOwner(),sendOwnerTo:el=>{closeModal();sendOwner(Number(el.dataset.id))},
  print:()=>ownerGroups().length<2?printReport('gabung'):openModal('Cetak PDF','<p>Ada lebih dari satu pemilik padi. Pilih bentuk cetak:</p><div class="choice"><button class="primary" data-act="printJoin">Satu lembar</button><button class="primary" data-act="printSplit">Pisah Pemilik</button></div>'),
  printJoin:()=>printReport('gabung'),printSplit:()=>printReport('pisah'),
+ toggleTransactionLists:()=>{transactionListsCollapsed=!transactionListsCollapsed;renderHistory()},
  clearFilter:()=>{$('historySearch').value=$('historyDate').value='';renderHistory()}
 };
 document.addEventListener('click',e=>{
