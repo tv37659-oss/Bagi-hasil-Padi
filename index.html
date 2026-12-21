@@ -495,7 +495,7 @@ function openOwnerPicker(){
  const available=visibleOwners().filter(o=>!isDefaultOwner(o.name));
  const choices=available.map(o=>`<button class="${o.id===activeId()?'owner-badge':'wa'}" data-act="selectOwner" data-id="${o.id}">${esc(o.name)}${o.id===activeId()?' <b>✓ Aktif</b>':''}</button>`).join('');
  openModal('Pilih atau Tambah Pemilik',
-  `${choices?`<div class="choice">${choices}</div>`:''}<div class="field"><input id="ownerName" maxlength="40" placeholder="Contoh: Bapak Hadi"></div>`,
+  `${choices?`<div class="choice">${choices}</div>`:''}<div class="field"><label for="ownerName">Nama Pemilik Baru</label><input id="ownerName" maxlength="40" placeholder="Contoh: Bapak Hadi"></div>`,
   `<button class="ghost" data-act="close">Batal</button><button class="primary" id="okOwner">Tambah Pemilik Baru</button>`
  );
  const save=()=>{
