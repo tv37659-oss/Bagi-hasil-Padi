@@ -174,9 +174,15 @@ tr.drop-after td{box-shadow:inset 0 -3px 0 var(--green)}
 #printArea .print-page .kpi{padding:12px;border:1px solid var(--line);border-radius:10px;background:#f5f8f6}
 #printArea .print-page .kpi small{display:block;color:var(--muted)}
 #printArea .print-page .kpi b{display:block;font-size:14px}
-#printArea .print-page table{width:100%;border-collapse:collapse;font-size:10px}
-#printArea .print-page th,#printArea .print-page td{padding:6px 4px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-#printArea .print-page th{background:#f7f9fa;font-size:9px}
+#printArea .print-page table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px}
+#printArea .print-page th,#printArea .print-page td{box-sizing:border-box;padding:7px 5px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#printArea .print-page th{background:#f7f9fa;font-size:9.5px}
+#printArea .print-page th:nth-child(1),#printArea .print-page td:nth-child(1){width:7%}
+#printArea .print-page th:nth-child(2),#printArea .print-page td:nth-child(2){width:17%}
+#printArea .print-page th:nth-child(3),#printArea .print-page td:nth-child(3){width:25%}
+#printArea .print-page th:nth-child(4),#printArea .print-page td:nth-child(4){width:17%}
+#printArea .print-page th:nth-child(5),#printArea .print-page td:nth-child(5){width:17%}
+#printArea .print-page th:nth-child(6),#printArea .print-page td:nth-child(6){width:17%}
 #printArea .print-page .total td{border-top:2px solid var(--ink);font-weight:800}
 @media print{
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -678,7 +684,7 @@ function printTitle(groups){
 function buildPrint(){
  const groups=ownerGroups(),split=printMode==='pisah';
  const landscape=window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
- const pageWidth=landscape?297:210,pageHeight=landscape?210:297,margin=landscape?10:12,contentWidth=pageWidth-margin*2,contentHeight=pageHeight-margin*2;
+ const pageWidth=landscape?297:210,pageHeight=landscape?210:297,margin=landscape?6:6,contentWidth=pageWidth-margin*2,contentHeight=pageHeight-margin*2;
  let pageRule=$('printPageRule');
  if(!pageRule){pageRule=document.createElement('style');pageRule.id='printPageRule';document.head.append(pageRule)}
  pageRule.textContent=`@page{size:${pageWidth}mm ${pageHeight}mm;margin:${margin}mm} #printArea .print-page{width:${contentWidth}mm;height:${contentHeight}mm}`;
