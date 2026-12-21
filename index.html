@@ -153,7 +153,7 @@ tr.drop-after td{box-shadow:inset 0 -3px 0 var(--green)}
 
 /* ===== Cetak PDF ===== */
 #printArea{display:none}
-#printArea .print-page{box-sizing:border-box;width:186mm;height:273mm;overflow:hidden;break-inside:avoid}
+#printArea .print-page{box-sizing:border-box;overflow:hidden;break-inside:avoid}
 #printArea .print-page h1{margin:0 0 4px;font-size:24px}
 #printArea .print-page .owner-title{margin:8px 0 0}
 #printArea .print-page .report-banner{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#f5f7f6;font-size:13px;font-weight:800}
@@ -168,7 +168,6 @@ tr.drop-after td{box-shadow:inset 0 -3px 0 var(--green)}
 #printArea .print-page th{background:#f7f9fa;font-size:9px}
 #printArea .print-page .total td{border-top:2px solid var(--ink);font-weight:800}
 @media print{
-@page{size:A4 portrait;margin:12mm}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{background:#fff}
 header,footer,main>*:not(#printArea),.modal-bg,.toast,.install-bar{display:none!important}
@@ -287,7 +286,7 @@ data.forEach(t=>t.name=cap(t.name));
 let owners=store.get(K.owners,[]);
 if(!owners.length)owners=[{id:1,name:DEFAULT_OWNER}];
 let activeOwner=store.get(K.active,null),settings=store.get(K.settings,null);
-let draft=[],menuFor=null,editState=null,pending=null,forced=false,printMode='gabung',deferredInstall=null,transactionListsCollapsed=false,chartOwnerId='';
+let draft=[],menuFor=null,editState=null,pending=null,forced=false,printMode='gabung',printPaper='A4',printOrientation='portrait',deferredInstall=null,transactionListsCollapsed=false,chartOwnerId='';
 
 const saveData=()=>store.set(KEY,data),saveOwners=()=>store.set(K.owners,owners);
 const activeId=()=>owners.some(o=>o.id===activeOwner)?activeOwner:owners[0].id;
@@ -667,10 +666,17 @@ function printTitle(groups){
 }
 function buildPrint(){
  const groups=ownerGroups(),split=printMode==='pisah';
+ const paperSizes={A4:[210,297],F4:[210,330],Letter:[216,279]};
+ let [pageWidth,pageHeight]=paperSizes[printPaper]||paperSizes.A4;
+ if(printOrientation==='landscape')[pageWidth,pageHeight]=[pageHeight,pageWidth];
+ const margin=12,contentWidth=pageWidth-margin*2,contentHeight=pageHeight-margin*2;
+ let pageRule=$('printPageRule');
+ if(!pageRule){pageRule=document.createElement('style');pageRule.id='printPageRule';document.head.append(pageRule)}
+ pageRule.textContent=`@page{size:${pageWidth}mm ${pageHeight}mm;margin:${margin}mm} #printArea .print-page{width:${contentWidth}mm;height:${contentHeight}mm}`;
  const head=`<h1>Laporan Panen Gabah Digital</h1><div class="muted">Dicetak ${dateOnly()}</div>`;
  const kpi=(n,kg,rp)=>`<div class="kpi"><small>${n}</small><b>${fmt(kg)} kg</b><b>${rup(rp)}</b></div>`;
  const printArea=$('printArea'),previousStyle=printArea.getAttribute('style');
- printArea.style.cssText='display:block;position:fixed;left:-10000px;top:0;width:186mm;visibility:hidden;pointer-events:none';
+ printArea.style.cssText=`display:block;position:fixed;left:-10000px;top:0;width:${contentWidth}mm;visibility:hidden;pointer-events:none`;
  printArea.innerHTML='';
  if(!groups.length){
   printArea.innerHTML=head+'<p>Belum ada transaksi.</p>';
@@ -723,7 +729,21 @@ function buildPrint(){
  if(previousStyle===null)printArea.removeAttribute('style');else printArea.setAttribute('style',previousStyle);
  document.title=printTitle(groups);
 }
-function printReport(mode){printMode=mode;closeModal();buildPrint();setTimeout(()=>window.print(),100)}
+function openPrintOptions(){
+ const multipleOwners=ownerGroups().length>1;
+ const modes=multipleOwners?'<option value="gabung">Gabung jadi satu</option><option value="pisah">Pisah per pemilik</option>':'<option value="gabung">Gabung jadi satu</option>';
+ openModal('Pengaturan Cetak',`<div class="settings-fields"><div class="field"><label for="printPaperSelect">Ukuran kertas</label><select id="printPaperSelect"><option value="A4">A4 (21 × 29,7 cm)</option><option value="F4">F4 / Folio (21 × 33 cm)</option><option value="Letter">Letter (21,6 × 27,9 cm)</option></select></div><div class="field"><label for="printOrientationSelect">Orientasi kertas</label><select id="printOrientationSelect"><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select></div>${multipleOwners?`<div class="field"><label for="printModeSelect">Susunan laporan</label><select id="printModeSelect">${modes}</select></div>`:''}</div>`,
+  '<button class="ghost" data-act="close">Batal</button><button class="primary" data-act="printConfigured">Cetak PDF</button>');
+ $('printPaperSelect').value=printPaper;
+ $('printOrientationSelect').value=printOrientation;
+ if(multipleOwners)$('printModeSelect').value=printMode;
+}
+function printReport(mode,paper=printPaper,orientation=printOrientation){printMode=mode;printPaper=paper;printOrientation=orientation;closeModal();buildPrint();setTimeout(()=>window.print(),100)}
+function printConfigured(){
+ const paper=$('printPaperSelect').value,orientation=$('printOrientationSelect').value,mode=$('printModeSelect')?.value||'gabung';
+ if(!['A4','F4','Letter'].includes(paper)||!['portrait','landscape'].includes(orientation)||!['gabung','pisah'].includes(mode))return toast('Pengaturan cetak tidak valid.');
+ printReport(mode,paper,orientation);
+}
 window.addEventListener('beforeprint',buildPrint);
 window.addEventListener('afterprint',()=>{document.title=PAGE_TITLE;printMode='gabung'});
 
@@ -751,8 +771,7 @@ const act={
  addOwnerFor:()=>{const rec=pending.rec;closeModal();ownerForm({replaceDefault:true,after:id=>commitFarmer(rec,id)})},
  sendFarmer:el=>sendFarmer(el.dataset.id),deleteTx:el=>deleteTx(el.dataset.id),
  sendOwner:()=>sendOwner(),sendOwnerTo:el=>{closeModal();sendOwner(Number(el.dataset.id))},
- print:()=>ownerGroups().length<2?printReport('gabung'):openModal('Cetak PDF','<p>Ada lebih dari satu pemilik padi. Pilih bentuk cetak:</p><div class="choice"><button class="primary" data-act="printJoin">Satu lembar</button><button class="primary" data-act="printSplit">Pisah Pemilik</button></div>'),
- printJoin:()=>printReport('gabung'),printSplit:()=>printReport('pisah'),
+ print:openPrintOptions,printConfigured,
  toggleTransactionLists:()=>{transactionListsCollapsed=!transactionListsCollapsed;renderHistory()},
  selectChartOwner:el=>{chartOwnerId=el.dataset.id;renderHistory()},
  clearFilter:()=>{$('historySearch').value=$('historyDate').value='';renderHistory()}
