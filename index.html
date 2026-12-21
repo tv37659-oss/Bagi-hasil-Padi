@@ -507,8 +507,8 @@ const ownerGroups=()=>{const rows=filteredRows();return visibleOwners().map(o=>(
 function renderHistory(){
  const none=!data.length;
  ['historySummary','historyToolbar','historyNote'].forEach(id=>$(id).hidden=none);
- $('historyActions').hidden=false;
- if(none){$('historyTable').innerHTML=emptyBox('Belum ada transaksi — tekan "WA Pemilik" untuk langsung membuka WhatsApp.');return}
+ $('historyActions').hidden=none;
+ if(none){$('historyTable').innerHTML=emptyBox('Belum ada transaksi.');return}
  const z=totalsOf(data);
  $('historySummary').innerHTML=`<div class="summary-note" style="margin:8px 0 12px">${data.length} transaksi tersimpan</div><div class="summary-kpis">${[['Seluruh padi',z.kg,z.price],['Hasil petani',z.farmer,z.farmerPrice],['Padi pemilik',z.owner,z.ownerPrice]].map(([n,kg,rp])=>`<div class="summary-kpi"><small>${n}</small><b>${fmt(kg)} kg</b><span>${rup(rp)}</span></div>`).join('')}</div><div class="panel" style="margin-top:14px"><h2>Diagram Bagi Hasil Petani</h2>${donutHTML(z)}</div>`;
  $('historyTable').innerHTML=`<div class="list-head"><h2>Daftar Transaksi</h2><button class="wa" data-act="newOwner">+ Pemilik</button></div>${ownersHTML()}`;
