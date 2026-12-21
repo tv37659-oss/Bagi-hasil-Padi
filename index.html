@@ -146,30 +146,32 @@ tr.drop-after td{box-shadow:inset 0 -3px 0 var(--green)}
 
 /* ===== Cetak PDF ===== */
 #printArea{display:none}
+#printArea .print-page{box-sizing:border-box;width:186mm;height:273mm;overflow:hidden;break-inside:avoid}
+#printArea .print-page h1{margin:0 0 4px;font-size:24px}
+#printArea .print-page .owner-title{margin:8px 0 0}
+#printArea .print-page .report-banner{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#f5f7f6;font-size:13px;font-weight:800}
+#printArea .print-page .report-banner span:nth-child(2){text-align:center}
+#printArea .print-page .report-banner span:nth-child(3){text-align:right}
+#printArea .print-page .report-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 18px}
+#printArea .print-page .kpi{padding:12px;border:1px solid var(--line);border-radius:10px;background:#f5f8f6}
+#printArea .print-page .kpi small{display:block;color:var(--muted)}
+#printArea .print-page .kpi b{display:block;font-size:14px}
+#printArea .print-page table{width:100%;border-collapse:collapse;font-size:10px}
+#printArea .print-page th,#printArea .print-page td{padding:6px 4px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+#printArea .print-page th{background:#f7f9fa;font-size:9px}
+#printArea .print-page .total td{border-top:2px solid var(--ink);font-weight:800}
 @media print{
-@page{margin:12mm}
+@page{size:A4 portrait;margin:12mm}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{background:#fff}
 header,footer,main>*:not(#printArea),.modal-bg,.toast,.install-bar{display:none!important}
 main{max-width:none;margin:0;padding:0}
 #printArea{display:block}
-#printArea h1{margin:0 0 4px;font-size:24px}
-#printArea .owner-title{margin:8px 0 0}
-#printArea table+.owner-title{margin-top:26px}
-#printArea .new-page{break-before:page}
-#printArea .report-banner{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#f5f7f6;font-size:13px;font-weight:800}
-#printArea .report-banner span:nth-child(2){text-align:center}
-#printArea .report-banner span:nth-child(3){text-align:right}
-#printArea .report-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 18px}
-#printArea .kpi{padding:12px;border:1px solid var(--line);border-radius:10px;background:#f5f8f6}
-#printArea .kpi small{display:block;color:var(--muted)}
-#printArea .kpi b{display:block;font-size:14px}
-#printArea table{width:100%;border-collapse:collapse;font-size:10px}
-#printArea th,#printArea td{padding:6px 4px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-#printArea th{background:#f7f9fa;font-size:9px}
+#printArea .print-page{break-after:page}
+#printArea .print-page:last-child{break-after:auto}
+#printArea .print-page.joined{height:auto;overflow:visible;break-after:auto}
 #printArea thead{display:table-header-group}
 #printArea tr{break-inside:avoid}
-#printArea .total td{border-top:2px solid var(--ink);font-weight:800}
 }
 </style>
 </head>
@@ -655,16 +657,70 @@ function buildPrint(){
  const groups=ownerGroups(),split=printMode==='pisah';
  const head=`<h1>Laporan Panen Gabah Digital</h1><div class="muted">Dicetak ${dateOnly()}</div>`;
  const kpi=(n,kg,rp)=>`<div class="kpi"><small>${n}</small><b>${fmt(kg)} kg</b><b>${rup(rp)}</b></div>`;
- const section=({name,rows})=>{
-  const z=totalsOf(rows);
-  const rawName=(name&&name.trim())?name.trim():DEFAULT_OWNER;
-  const ownerHeading=isDefaultOwner(rawName)?rawName:`Nama Pemilik : ${rawName}`;
-  return `<h2 class="owner-title">${esc(ownerHeading)}</h2>
-  <div class="report-banner"><span>Harga Padi : ${hargaText(rows)}</span><span>Jumlah Petani : ${new Set(rows.map(t=>t.name)).size} Orang</span><span>Bagi Hasil : ${bagiList(rows)}</span></div>
-  <div class="report-kpis">${kpi('Seluruh padi',z.kg,z.price)}${kpi('Hasil petani',z.farmer,z.farmerPrice)}${kpi('Padi pemilik',z.owner,z.ownerPrice)}</div>
-  <table><thead><tr><th>No.</th><th>Tanggal</th><th>Nama Petani</th><th>Hasil Petani (kg)</th><th>Bagi Hasil Petani (kg)</th><th>Bagi Hasil Petani (Rp)</th></tr></thead><tbody>${rows.map((t,i)=>{const c=txCalc(t);return `<tr><td>${i+1}</td><td>${dateOnly(t.created)}</td><td>${esc(t.name)}</td><td>${fmt(c.kg)} kg</td><td>${fmt(c.farmer)} kg</td><td>${rup(c.farmerPrice)}</td></tr>`}).join('')}<tr class="total"><td colspan="3">Total</td><td>${fmt(z.kg)} kg</td><td>${fmt(z.farmer)} kg</td><td>${rup(z.farmerPrice)}</td></tr></tbody></table>`;
- };
- $('printArea').innerHTML=!groups.length?head+'<p>Belum ada transaksi.</p>':split?groups.map((g,i)=>`<div class="${i?'new-page':''}">${head}${section(g)}</div>`).join(''):head+groups.map(section).join('');
+ const printArea=$('printArea'),previousStyle=printArea.getAttribute('style');
+ printArea.style.cssText='display:block;position:fixed;left:-10000px;top:0;width:186mm;visibility:hidden;pointer-events:none';
+ printArea.innerHTML='';
+ if(!groups.length){
+  printArea.innerHTML=head+'<p>Belum ada transaksi.</p>';
+ }else{
+  const tableHead='<table><thead><tr><th>No.</th><th>Tanggal</th><th>Nama Petani</th><th>Hasil Petani (kg)</th><th>Bagi Hasil Petani (kg)</th><th>Bagi Hasil Petani (Rp)</th></tr></thead><tbody></tbody></table>';
+  const makePage=(group,first)=>{
+   const z=totalsOf(group.rows),rawName=(group.name&&group.name.trim())?group.name.trim():DEFAULT_OWNER;
+   const ownerHeading=isDefaultOwner(rawName)?rawName:`Nama Pemilik : ${rawName}`;
+   const page=document.createElement('section');
+   page.className='print-page';
+   page.innerHTML=`${head}<h2 class="owner-title">${esc(ownerHeading)}${first?'':' (lanjutan)'}</h2>${first?`<div class="report-banner"><span>Harga Padi : ${hargaText(group.rows)}</span><span>Jumlah Petani : ${new Set(group.rows.map(t=>t.name)).size} Orang</span><span>Bagi Hasil : ${bagiList(group.rows)}</span></div><div class="report-kpis">${kpi('Seluruh padi',z.kg,z.price)}${kpi('Hasil petani',z.farmer,z.farmerPrice)}${kpi('Padi pemilik',z.owner,z.ownerPrice)}</div>`:''}${tableHead}`;
+   printArea.append(page);
+   const tbody=page.querySelector('tbody');
+   const subtotal=document.createElement('tr');
+   subtotal.className='total';
+   tbody.append(subtotal);
+   const pageData={page,tbody,subtotal,records:[]};
+   updateSubtotal(pageData);
+   return pageData;
+  };
+  const updateSubtotal=page=>{
+   const z=totalsOf(page.records.map(record=>record.tx));
+   page.subtotal.innerHTML=`<td colspan="3">Subtotal Halaman</td><td>${fmt(z.kg)} kg</td><td>${fmt(z.farmer)} kg</td><td>${rup(z.farmerPrice)}</td>`;
+  };
+  const addRecord=(page,record)=>{
+   page.records.push(record);
+   page.tbody.insertBefore(record.row,page.subtotal);
+   updateSubtotal(page);
+  };
+  groups.forEach(group=>{
+   let page=makePage(group,true);
+   group.rows.forEach((tx,index)=>{
+    const calc=txCalc(tx),row=document.createElement('tr');
+    row.innerHTML=`<td>${index+1}</td><td>${dateOnly(tx.created)}</td><td>${esc(tx.name)}</td><td>${fmt(calc.kg)} kg</td><td>${fmt(calc.farmer)} kg</td><td>${rup(calc.farmerPrice)}</td>`;
+    const record={tx,row,index};
+    addRecord(page,record);
+    if(page.page.scrollHeight>page.page.clientHeight&&page.records.length>1){
+     page.tbody.removeChild(row);
+     page.records.pop();
+     updateSubtotal(page);
+     page=makePage(group,false);
+     addRecord(page,record);
+    }
+   });
+   const grandTotal=document.createElement('tr');
+   grandTotal.className='total';
+   const z=totalsOf(group.rows);
+   grandTotal.innerHTML=`<td colspan="3">Total Keseluruhan</td><td>${fmt(z.kg)} kg</td><td>${fmt(z.farmer)} kg</td><td>${rup(z.farmerPrice)}</td>`;
+   page.tbody.append(grandTotal);
+   while(page.page.scrollHeight>page.page.clientHeight&&page.records.length>1){
+    page.tbody.removeChild(grandTotal);
+    const moved=page.records.pop();
+    page.tbody.removeChild(moved.row);
+    updateSubtotal(page);
+    page=makePage(group,false);
+    addRecord(page,moved);
+    page.tbody.append(grandTotal);
+   }
+  });
+  if(!split)printArea.querySelectorAll('.print-page').forEach(page=>page.classList.add('joined'));
+ }
+ if(previousStyle===null)printArea.removeAttribute('style');else printArea.setAttribute('style',previousStyle);
  document.title=printTitle(groups);
 }
 function printReport(mode){printMode=mode;closeModal();buildPrint();setTimeout(()=>window.print(),100)}
