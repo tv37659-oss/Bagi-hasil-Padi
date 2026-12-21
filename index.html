@@ -107,6 +107,8 @@ button.reset{width:100%;padding:14px;background:var(--red);color:#fff}
 .summary-kpi{padding:14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fafcfb,#f1f6f3)}
 .summary-kpi small{display:block;color:var(--muted)}
 .summary-kpi b{display:block;margin:3px 0;font-size:21px}
+.chart-owner-picker{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chart-owner-picker button{min-height:36px;padding:8px 12px}
 .pie-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:14px}
 .pie-chart{position:relative;flex:0 0 230px;width:230px;height:230px;margin:0 auto;border-radius:50%;box-shadow:0 10px 26px #0c24181a}
 .pie-label{position:absolute;transform:translate(-50%,-50%);color:#fff;font-size:11px;font-weight:800;text-shadow:0 0 3px #000a;white-space:nowrap}
@@ -285,7 +287,7 @@ data.forEach(t=>t.name=cap(t.name));
 let owners=store.get(K.owners,[]);
 if(!owners.length)owners=[{id:1,name:DEFAULT_OWNER}];
 let activeOwner=store.get(K.active,null),settings=store.get(K.settings,null);
-let draft=[],menuFor=null,editState=null,pending=null,forced=false,printMode='gabung',deferredInstall=null,transactionListsCollapsed=false;
+let draft=[],menuFor=null,editState=null,pending=null,forced=false,printMode='gabung',deferredInstall=null,transactionListsCollapsed=false,chartOwnerId='all';
 
 const saveData=()=>store.set(KEY,data),saveOwners=()=>store.set(K.owners,owners);
 const activeId=()=>owners.some(o=>o.id===activeOwner)?activeOwner:owners[0].id;
@@ -541,15 +543,18 @@ function renderHistory(){
  ['historySummary','historyToolbar','historyNote'].forEach(id=>$(id).hidden=none);
  $('historyActions').hidden=none;
  if(none){$('historyTable').innerHTML=emptyBox('Belum ada transaksi.');return}
- const z=totalsOf(data);
- const chartOwnerIds=new Set(data.map(ownerOf));
- const chartOwnerNames=owners.filter(o=>chartOwnerIds.has(o.id)).map(o=>esc(o.name)).join(', ');
- $('historySummary').innerHTML=`<div class="summary-note" style="margin:8px 0 12px">${data.length} transaksi tersimpan</div><div class="summary-kpis">${[['Seluruh padi',z.kg,z.price],['Hasil petani',z.farmer,z.farmerPrice],['Padi pemilik',z.owner,z.ownerPrice]].map(([n,kg,rp])=>`<div class="summary-kpi"><small>${n}</small><b>${fmt(kg)} kg</b><span>${rup(rp)}</span></div>`).join('')}</div><div class="panel" style="margin-top:14px"><div class="summary-note" style="margin-bottom:8px">Nama Pemilik: <b>${chartOwnerNames}</b></div><h2>Diagram Bagi Hasil Petani</h2>${donutHTML(z)}</div>`;
+ const z=totalsOf(data),chartOwnerIds=new Set(data.map(ownerOf));
+ if(chartOwnerId!=='all'&&!chartOwnerIds.has(Number(chartOwnerId)))chartOwnerId='all';
+ const chartRows=chartOwnerId==='all'?data:data.filter(t=>ownerOf(t)===Number(chartOwnerId));
+ const chartTotals=totalsOf(chartRows);
+ const chartOwners=owners.filter(o=>chartOwnerIds.has(o.id));
+ const ownerButtons=[{id:'all',name:'Semua Pemilik'},...chartOwners].map(o=>`<button class="${String(o.id)===String(chartOwnerId)?'owner-badge':'ghost'}" data-act="selectChartOwner" data-id="${o.id}" aria-pressed="${String(o.id)===String(chartOwnerId)}">${esc(o.name)}</button>`).join('');
+ $('historySummary').innerHTML=`<div class="summary-note" style="margin:8px 0 12px">${data.length} transaksi tersimpan</div><div class="summary-kpis">${[['Seluruh padi',z.kg,z.price],['Hasil petani',z.farmer,z.farmerPrice],['Padi pemilik',z.owner,z.ownerPrice]].map(([n,kg,rp])=>`<div class="summary-kpi"><small>${n}</small><b>${fmt(kg)} kg</b><span>${rup(rp)}</span></div>`).join('')}</div><div class="panel" style="margin-top:14px"><h2>Diagram Bagi Hasil Petani</h2><div class="chart-owner-picker" aria-label="Pilih nama pemilik">${ownerButtons}</div>${donutHTML(chartRows,chartTotals)}</div>`;
  $('historyTable').innerHTML=`<div class="list-head"><h2>Daftar Transaksi</h2><button class="list-toggle" data-act="toggleTransactionLists" aria-expanded="${!transactionListsCollapsed}" aria-label="${transactionListsCollapsed?'Tampilkan':'Sembunyikan'} daftar data petani" title="${transactionListsCollapsed?'Tampilkan':'Sembunyikan'} daftar data petani"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>${ownersHTML()}`;
 }
-function donutHTML(z){
+function donutHTML(rows,z){
  const byFarmer=new Map();
- data.forEach(t=>byFarmer.set(t.name,(byFarmer.get(t.name)||0)+txCalc(t).farmerPrice));
+ rows.forEach(t=>byFarmer.set(t.name,(byFarmer.get(t.name)||0)+txCalc(t).farmerPrice));
  const colors=['#16834b','#e1a23b','#3984c6','#bd5b75','#8766b4','#4b9b9b','#9a784d'];
  const pieces=[...byFarmer].sort((a,b)=>b[1]-a[1]).map(([name,value],i)=>({name,value,color:colors[i%7]}));
  pieces.push({name:'Harga padi pemilik',value:z.ownerPrice,color:'#9aa4ad'});
@@ -749,6 +754,7 @@ const act={
  print:()=>ownerGroups().length<2?printReport('gabung'):openModal('Cetak PDF','<p>Ada lebih dari satu pemilik padi. Pilih bentuk cetak:</p><div class="choice"><button class="primary" data-act="printJoin">Satu lembar</button><button class="primary" data-act="printSplit">Pisah Pemilik</button></div>'),
  printJoin:()=>printReport('gabung'),printSplit:()=>printReport('pisah'),
  toggleTransactionLists:()=>{transactionListsCollapsed=!transactionListsCollapsed;renderHistory()},
+ selectChartOwner:el=>{chartOwnerId=el.dataset.id;renderHistory()},
  clearFilter:()=>{$('historySearch').value=$('historyDate').value='';renderHistory()}
 };
 document.addEventListener('click',e=>{
