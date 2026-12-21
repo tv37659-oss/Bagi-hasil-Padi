@@ -150,6 +150,17 @@ tr.drop-after td{box-shadow:inset 0 -3px 0 var(--green)}
 .drag-tag{position:fixed;z-index:30;padding:8px 12px;border-radius:9px;background:#14251e;color:#fff;font-weight:800;box-shadow:0 6px 18px #0004;pointer-events:none}
 
 @media(max-width:650px){.details{grid-template-columns:repeat(2,1fr)}}
+@media(orientation:landscape) and (max-height:650px){
+ header{padding-top:8px;padding-bottom:8px;border-radius:0 0 16px 16px}
+ main{max-width:none;margin:10px auto;padding-bottom:24px}
+ .panel{padding:16px;border-radius:16px}
+ .details{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .pie-wrap{flex-wrap:nowrap}
+ .pie-chart{flex-basis:180px;width:180px;height:180px}
+ .summary-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .modal{max-height:92vh}
+ .table-wrap table{min-width:680px}
+}
 
 /* ===== Cetak PDF ===== */
 #printArea{display:none}
@@ -666,7 +677,8 @@ function printTitle(groups){
 }
 function buildPrint(){
  const groups=ownerGroups(),split=printMode==='pisah';
- const pageWidth=210,pageHeight=297,margin=12,contentWidth=pageWidth-margin*2,contentHeight=pageHeight-margin*2;
+ const landscape=window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
+ const pageWidth=landscape?297:210,pageHeight=landscape?210:297,margin=landscape?10:12,contentWidth=pageWidth-margin*2,contentHeight=pageHeight-margin*2;
  let pageRule=$('printPageRule');
  if(!pageRule){pageRule=document.createElement('style');pageRule.id='printPageRule';document.head.append(pageRule)}
  pageRule.textContent=`@page{size:${pageWidth}mm ${pageHeight}mm;margin:${margin}mm} #printArea .print-page{width:${contentWidth}mm;height:${contentHeight}mm}`;

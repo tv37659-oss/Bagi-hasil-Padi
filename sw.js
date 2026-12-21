@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gabah-digital-v7';
+const CACHE_NAME = 'gabah-digital-v8';
 const ASSETS = [
   './',
   './index.html',
