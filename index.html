@@ -387,9 +387,9 @@ function render(){
  $('farmerCount').hidden=!has;
  $('farmerNote').hidden=!has;
  $('farmerCount').textContent=data.length+' petani';
- $('farmerList').innerHTML=has?data.map(t=>{
+ $('farmerList').innerHTML=has?data.map((t,index)=>{
   const c=txCalc(t);
-  return `<article class="farmer"><div class="farmer-head"><div><div class="farmer-name">${esc(t.name)}</div><div class="muted" style="font-size:11px">Harga ${priceText(t)} · Bagi Hasil ${fmt(t.divider)}</div></div><div class="menu-wrap"><button class="dots" aria-label="Menu" data-act="menu" data-id="${t.id}">⋮</button><div class="menu ${menuFor===t.id?'open':''}"><button data-act="editFarmer" data-id="${t.id}">✎ Edit Jumlah</button><button data-act="deleteFarmer" data-id="${t.id}">Hapus Catatan Petani</button></div></div></div>
+  return `<article class="farmer"><div class="farmer-head"><div><div class="farmer-name">${index+1}. ${esc(t.name)}</div><div class="muted" style="font-size:11px">Harga ${priceText(t)} · Bagi Hasil ${fmt(t.divider)}</div></div><div class="menu-wrap"><button class="dots" aria-label="Menu" data-act="menu" data-id="${t.id}">⋮</button><div class="menu ${menuFor===t.id?'open':''}"><button data-act="editFarmer" data-id="${t.id}">✎ Edit Jumlah</button><button data-act="deleteFarmer" data-id="${t.id}">Hapus Catatan Petani</button></div></div></div>
   <div class="details"><div class="detail"><small>Jumlah Berat</small><b>${fmt(c.kg)} kg</b></div><div class="detail"><small>Rincian</small><b>${t.sacks.length} karung</b></div><div class="detail"><small>Hasil Petani</small><b>${fmt(c.farmer)} kg</b></div><div class="detail"><small>Harga Padi</small><b>${rup(c.farmerPrice)}</b></div></div>${sacksHTML(t.sacks)}</article>`}).join(''):emptyBox('Belum ada catatan');
  const z=totalsOf(data);
  $('recap').innerHTML=[['Jumlah Seluruh Padi',z.price,z.kg,'green'],['Jumlah Hasil Petani',z.farmerPrice,z.farmer,'red'],['Jumlah Padi Pemilik',z.ownerPrice,z.owner,'gray']]
@@ -571,9 +571,9 @@ function ownersHTML(){
  const rows=filteredRows(),listOwners=visibleOwners();
  return listOwners.map(o=>{
   const list=rows.filter(t=>ownerOf(t)===o.id),canRemove=listOwners.length>1&&!rowsOf(o.id).length;
-  const trs=list.map(t=>{const c=txCalc(t);return `<tr data-id="${t.id}"><td class="drag nowrap">${dateOnly(t.created)}</td><td class="drag">${esc(t.name)}</td><td class="drag">${fmt(c.kg)}</td><td class="drag">${fmt(c.farmer)}</td><td class="drag">${rup(c.farmerPrice)}</td><td><button class="wa" data-act="sendFarmer" data-id="${t.id}">Kirim WA</button></td><td><button class="delete" data-act="deleteTx" data-id="${t.id}">Hapus Transaksi</button></td></tr>`}).join('')
+  const trs=list.map((t,index)=>{const c=txCalc(t);return `<tr data-id="${t.id}"><td class="drag nowrap">${index+1}</td><td class="drag">${esc(t.name)}</td><td class="drag">${fmt(c.kg)}</td><td class="drag">${fmt(c.farmer)}</td><td class="drag">${rup(c.farmerPrice)}</td><td><button class="wa" data-act="sendFarmer" data-id="${t.id}">Kirim WA</button></td><td><button class="delete" data-act="deleteTx" data-id="${t.id}">Hapus Transaksi</button></td></tr>`}).join('')
    ||`<tr><td colspan="7" class="muted">Belum ada transaksi.</td></tr>`;
-  return `<div class="owner-block" data-owner="${o.id}"><div class="owner-head"><b class="owner-name">👤 ${esc(o.name)}</b><button class="ghost" data-act="renameOwner" data-id="${o.id}">Ubah nama</button>${canRemove?`<button class="ghost" data-act="removeOwner" data-id="${o.id}">Hapus</button>`:''}</div><div class="table-wrap"${transactionListsCollapsed?' hidden':''}><table><thead><tr><th>Tanggal</th><th>Nama Petani</th><th>Berat (kg)</th><th>Hasil Petani (kg)</th><th>Nilai Petani (Rp)</th><th>WA Petani</th><th>Aksi</th></tr></thead><tbody>${trs}</tbody></table></div></div>`;
+  return `<div class="owner-block" data-owner="${o.id}"><div class="owner-head"><b class="owner-name">👤 ${esc(o.name)}</b><button class="ghost" data-act="renameOwner" data-id="${o.id}">Ubah nama</button>${canRemove?`<button class="ghost" data-act="removeOwner" data-id="${o.id}">Hapus</button>`:''}</div><div class="table-wrap"${transactionListsCollapsed?' hidden':''}><table><thead><tr><th>No.</th><th>Nama Petani</th><th>Berat (kg)</th><th>Hasil Petani (kg)</th><th>Nilai Petani (Rp)</th><th>WA Petani</th><th>Aksi</th></tr></thead><tbody>${trs}</tbody></table></div></div>`;
  }).join('');
 }
 
