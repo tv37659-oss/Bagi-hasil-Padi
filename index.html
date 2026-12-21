@@ -662,7 +662,7 @@ function buildPrint(){
   return `<h2 class="owner-title">${esc(ownerHeading)}</h2>
   <div class="report-banner"><span>Harga Padi : ${hargaText(rows)}</span><span>Jumlah Petani : ${new Set(rows.map(t=>t.name)).size} Orang</span><span>Bagi Hasil : ${bagiList(rows)}</span></div>
   <div class="report-kpis">${kpi('Seluruh padi',z.kg,z.price)}${kpi('Hasil petani',z.farmer,z.farmerPrice)}${kpi('Padi pemilik',z.owner,z.ownerPrice)}</div>
-  <table><thead><tr><th>Tanggal</th><th>Nama Petani</th><th>Hasil Petani (kg)</th><th>Bagi Hasil Petani (kg)</th><th>Bagi Hasil Petani (Rp)</th></tr></thead><tbody>${rows.map(t=>{const c=txCalc(t);return `<tr><td>${dateOnly(t.created)}</td><td>${esc(t.name)}</td><td>${fmt(c.kg)} kg</td><td>${fmt(c.farmer)} kg</td><td>${rup(c.farmerPrice)}</td></tr>`}).join('')}<tr class="total"><td colspan="2">Total</td><td>${fmt(z.kg)} kg</td><td>${fmt(z.farmer)} kg</td><td>${rup(z.farmerPrice)}</td></tr></tbody></table>`;
+  <table><thead><tr><th>No.</th><th>Tanggal</th><th>Nama Petani</th><th>Hasil Petani (kg)</th><th>Bagi Hasil Petani (kg)</th><th>Bagi Hasil Petani (Rp)</th></tr></thead><tbody>${rows.map((t,i)=>{const c=txCalc(t);return `<tr><td>${i+1}</td><td>${dateOnly(t.created)}</td><td>${esc(t.name)}</td><td>${fmt(c.kg)} kg</td><td>${fmt(c.farmer)} kg</td><td>${rup(c.farmerPrice)}</td></tr>`}).join('')}<tr class="total"><td colspan="3">Total</td><td>${fmt(z.kg)} kg</td><td>${fmt(z.farmer)} kg</td><td>${rup(z.farmerPrice)}</td></tr></tbody></table>`;
  };
  $('printArea').innerHTML=!groups.length?head+'<p>Belum ada transaksi.</p>':split?groups.map((g,i)=>`<div class="${i?'new-page':''}">${head}${section(g)}</div>`).join(''):head+groups.map(section).join('');
  document.title=printTitle(groups);
