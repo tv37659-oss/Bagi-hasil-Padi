@@ -669,24 +669,14 @@ function buildPrint(){
    const ownerHeading=isDefaultOwner(rawName)?rawName:`Nama Pemilik : ${rawName}`;
    const page=document.createElement('section');
    page.className='print-page';
-   page.innerHTML=`${head}<h2 class="owner-title">${esc(ownerHeading)}${first?'':' (lanjutan)'}</h2>${first?`<div class="report-banner"><span>Harga Padi : ${hargaText(group.rows)}</span><span>Jumlah Petani : ${new Set(group.rows.map(t=>t.name)).size} Orang</span><span>Bagi Hasil : ${bagiList(group.rows)}</span></div><div class="report-kpis">${kpi('Seluruh padi',z.kg,z.price)}${kpi('Hasil petani',z.farmer,z.farmerPrice)}${kpi('Padi pemilik',z.owner,z.ownerPrice)}</div>`:''}${tableHead}`;
+   page.innerHTML=`${first?`${head}<h2 class="owner-title">${esc(ownerHeading)}</h2><div class="report-banner"><span>Harga Padi : ${hargaText(group.rows)}</span><span>Jumlah Petani : ${new Set(group.rows.map(t=>t.name)).size} Orang</span><span>Bagi Hasil : ${bagiList(group.rows)}</span></div><div class="report-kpis">${kpi('Seluruh padi',z.kg,z.price)}${kpi('Hasil petani',z.farmer,z.farmerPrice)}${kpi('Padi pemilik',z.owner,z.ownerPrice)}</div>`:''}${tableHead}`;
    printArea.append(page);
    const tbody=page.querySelector('tbody');
-   const subtotal=document.createElement('tr');
-   subtotal.className='total';
-   tbody.append(subtotal);
-   const pageData={page,tbody,subtotal,records:[]};
-   updateSubtotal(pageData);
-   return pageData;
-  };
-  const updateSubtotal=page=>{
-   const z=totalsOf(page.records.map(record=>record.tx));
-   page.subtotal.innerHTML=`<td colspan="3">Subtotal Halaman</td><td>${fmt(z.kg)} kg</td><td>${fmt(z.farmer)} kg</td><td>${rup(z.farmerPrice)}</td>`;
+   return {page,tbody,records:[]};
   };
   const addRecord=(page,record)=>{
    page.records.push(record);
-   page.tbody.insertBefore(record.row,page.subtotal);
-   updateSubtotal(page);
+   page.tbody.append(record.row);
   };
   groups.forEach(group=>{
    let page=makePage(group,true);
@@ -698,7 +688,6 @@ function buildPrint(){
     if(page.page.scrollHeight>page.page.clientHeight&&page.records.length>1){
      page.tbody.removeChild(row);
      page.records.pop();
-     updateSubtotal(page);
      page=makePage(group,false);
      addRecord(page,record);
     }
@@ -706,13 +695,12 @@ function buildPrint(){
    const grandTotal=document.createElement('tr');
    grandTotal.className='total';
    const z=totalsOf(group.rows);
-   grandTotal.innerHTML=`<td colspan="3">Total Keseluruhan</td><td>${fmt(z.kg)} kg</td><td>${fmt(z.farmer)} kg</td><td>${rup(z.farmerPrice)}</td>`;
+   grandTotal.innerHTML=`<td colspan="3">Total</td><td>${fmt(z.kg)} kg</td><td>${fmt(z.farmer)} kg</td><td>${rup(z.farmerPrice)}</td>`;
    page.tbody.append(grandTotal);
    while(page.page.scrollHeight>page.page.clientHeight&&page.records.length>1){
     page.tbody.removeChild(grandTotal);
     const moved=page.records.pop();
     page.tbody.removeChild(moved.row);
-    updateSubtotal(page);
     page=makePage(group,false);
     addRecord(page,moved);
     page.tbody.append(grandTotal);
